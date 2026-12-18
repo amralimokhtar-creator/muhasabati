@@ -1,5 +1,5 @@
 /* Service Worker لموقع مُحَاسَبَتِي الرسمي — تخزين ذكي للواجهة والأصول للفتح السريع والأوفلاين */
-const CACHE_NAME = 'muhasabati-web-v1.4.4-pwa3';
+const CACHE_NAME = 'muhasabati-web-v1.4.4-pwa4';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -13,7 +13,10 @@ const STATIC_ASSETS = [
   './js/contact.js',
   './assets/logo.webp',
   './assets/qr-download.svg',
-  './assets/fonts/alexandria.woff2'
+  './assets/fonts/alexandria.woff2',
+  './assets/fonts/jameel_noori_kasheeda.woff2',
+  './assets/fonts/uthmani_quran.woff2',
+  './assets/screenshots/01-dashboard-top-light.webp'
 ];
 
 self.addEventListener('install', (event) => {

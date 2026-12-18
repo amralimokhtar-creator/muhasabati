@@ -19,8 +19,10 @@
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="preload" as="style" href="css/styles.css">
+  <link rel="preload" as="image" href="assets/logo.webp" fetchpriority="high">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/alexandria.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/jameel_noori_kasheeda.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/uthmani_quran.woff2" crossorigin>
   <link rel="icon" type="image/png" href="assets/logo.png">
   <link rel="apple-touch-icon" href="assets/logo.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -33,6 +35,7 @@
 </head>
 <body>
   <div class="islamic-bg-pattern" aria-hidden="true"></div>
+  <div class="site-boot-loader" id="siteBootLoader" aria-hidden="true"><div class="boot-spinner-ring"></div></div>
   <div class="scroll-progress-bar" id="scrollProgressBar" aria-hidden="true"></div>
 
   <div class="page-shell">
@@ -105,7 +108,7 @@
       <section class="hero-section" id="hero">
         <div class="hero-glow" aria-hidden="true"></div>
         <div class="container hero-grid">
-          <div class="hero-copy reveal">
+          <div class="hero-copy">
             <div class="hero-pill">
               <span class="dot"></span>
               <span>مجاني ١٠٠٪ • بدون إعلانات • يعمل أوفلاين بالكامل</span>
@@ -198,15 +201,20 @@
           </div>
 
           <!-- إطار عرض لقطة الشاشة الحقيقية للتطبيق (بدون أي تصميم تخيّلي) -->
-          <div class="hero-visual reveal">
+          <div class="hero-visual">
             <div class="phone-stage" aria-label="لقطة شاشة حقيقية من تطبيق محاسبتي">
-              <div class="phone-screen" id="heroPhonePreview">
+              <div class="phone-screen has-hero-shot" id="heroPhonePreview">
                 <img
                   id="heroRealShotImg"
                   class="hero-real-shot"
+                  src="assets/screenshots/01-dashboard-top-light.webp"
                   alt="لقطة شاشة حقيقية للواجهة الرئيسية لتطبيق محاسبتي"
-                  style="display:none;"
+                  fetchpriority="high"
+                  decoding="sync"
                 >
+                <script>
+                  (function(){var t=document.documentElement.getAttribute('data-theme');if(t&&t!=='light'){var i=document.getElementById('heroRealShotImg');if(i)i.src='assets/screenshots/01-dashboard-top-'+t+'.webp';}})();
+                </script>
                 <div class="hero-shot-awaiting" id="heroShotAwaiting">
                   <img src="assets/logo.webp" alt="شعار محاسبتي" class="hero-awaiting-logo" decoding="async">
                   <span class="shot-placeholder-badge">📸 لقطة شاشة حقيقية من التطبيق</span>

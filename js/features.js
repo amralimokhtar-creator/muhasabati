@@ -732,7 +732,6 @@
   }
 
   const SCREENSHOT_EXTS = ['webp', 'png', 'jpg', 'jpeg'];
-  let activeShotObserver = null;
 
   function attachScreenshotLoader(imgEl, shotOrCode, onSuccess, onAllFailed) {
     const filePath = typeof shotOrCode === 'string' ? null : shotOrCode.file;
@@ -753,24 +752,31 @@
       }
       imgEl.src = candidates[idx++];
     };
+    if (filePath && imgEl.getAttribute('src') === filePath) {
+      idx = 1;
+      if (imgEl.complete && imgEl.naturalWidth > 0) {
+        if (onSuccess) onSuccess(imgEl.src);
+        return;
+      }
+    }
     imgEl.onload = () => {
       if (onSuccess) onSuccess(imgEl.src);
     };
     imgEl.onerror = tryNext;
-    tryNext();
+    if (!imgEl.getAttribute('src')) tryNext();
   }
 
   function renderScreenshotCard(shot, flatIdx, cardIdx) {
     return `
-      <figure class="shot-card${cardIdx === 0 ? ' is-spotlight' : ''}" data-shot-index="${flatIdx}" data-carousel-idx="${cardIdx}" style="animation-delay:${Math.min(cardIdx * 55, 330)}ms">
+      <figure class="shot-card${cardIdx === 0 ? ' is-spotlight' : ''}" data-shot-index="${flatIdx}" data-carousel-idx="${cardIdx}" style="animation-delay:${Math.min(cardIdx * 40, 200)}ms">
         <div class="shot-phone-frame">
           <div class="shot-screen-area">
             <img
+              src="${escapeHtml(shot.file || '')}"
               data-shot-file="${escapeHtml(shot.file || '')}"
               data-shot-code="${escapeHtml(shot.code)}"
               alt="${escapeHtml(shot.title)}"
               class="shot-img"
-              loading="lazy"
               decoding="async"
             >
             <div class="shot-placeholder">
@@ -1066,11 +1072,6 @@
       });
     });
 
-    if (activeShotObserver) {
-      activeShotObserver.disconnect();
-      activeShotObserver = null;
-    }
-
     const loadShotImg = (img) => {
       if (img.dataset.loadedStarted === '1') return;
       img.dataset.loadedStarted = '1';
@@ -1083,38 +1084,19 @@
         { code, file },
         () => {
           img.style.display = 'block';
-          wrap.classList.remove('is-placeholder');
+          wrap.classList.remove('is-error');
           wrap.classList.add('has-real-image');
         },
         () => {
           img.style.display = 'none';
           wrap.classList.remove('has-real-image');
-          wrap.classList.add('is-placeholder');
+          wrap.classList.add('is-error');
         }
       );
     };
 
-    if ('IntersectionObserver' in window) {
-      activeShotObserver = new IntersectionObserver(
-        (entries, obs) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            const img = entry.target.querySelector('.shot-img');
-            if (img) loadShotImg(img);
-            obs.unobserve(entry.target);
-          });
-        },
-        { rootMargin: '550px 220px' }
-      );
-    }
-
     panel.querySelectorAll('.shot-img').forEach((img) => {
-      const card = img.closest('.shot-card');
-      if (activeShotObserver && card) {
-        activeShotObserver.observe(card);
-      } else {
-        loadShotImg(img);
-      }
+      loadShotImg(img);
       img.addEventListener('click', () => {
         if (movedPx > 8) return;
         const fig = img.closest('[data-shot-index]');
@@ -1307,5 +1289,44 @@
     highlightFeature
   };
 
+  function scheduleRemainingScreenshotsWarmup() {
+    const queue = [];
+    const seen = new Set();
+    PILLARS.forEach((p, idx) => {
+      if (idx === 0) return;
+      (p.screenshots || []).forEach((s) => {
+        if (s.file && !seen.has(s.file)) {
+          seen.add(s.file);
+          queue.push(s.file);
+        }
+      });
+    });
+    if (!queue.length) return;
+
+    const pumpBatch = () => {
+      const batch = queue.splice(0, 4);
+      if (!batch.length) return;
+      let pending = batch.length;
+      const next = () => {
+        pending--;
+        if (pending <= 0 && queue.length) setTimeout(pumpBatch, 120);
+      };
+      batch.forEach((src) => {
+        const im = new Image();
+        im.decoding = 'async';
+        im.onload = next;
+        im.onerror = next;
+        im.src = src;
+      });
+    };
+
+    setTimeout(pumpBatch, 250);
+  }
+
   document.addEventListener('DOMContentLoaded', mountFeaturesEncyclopedia);
+  if (document.readyState === 'complete') {
+    scheduleRemainingScreenshotsWarmup();
+  } else {
+    window.addEventListener('load', scheduleRemainingScreenshotsWarmup, { once: true });
+  }
 })();

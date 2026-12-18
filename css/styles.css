@@ -8,7 +8,7 @@
   src: url('../assets/fonts/alexandria.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 
 @font-face {
@@ -16,7 +16,7 @@
   src: url('../assets/fonts/jameel_noori_kasheeda.woff2') format('woff2');
   font-weight: 400 700;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 
 @font-face {
@@ -24,7 +24,7 @@
   src: url('../assets/fonts/uthmani_quran.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 
 @font-face {
@@ -32,7 +32,7 @@
   src: url('../assets/fonts/thuluth_font_regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 
 /* ── 1. السمات الأربعة (مطابقة لأكواد Color.kt في تطبيق محاسبتي) ── */
@@ -164,6 +164,47 @@ body {
   transition: background-color 0.28s ease, color 0.28s ease;
   position: relative;
   min-height: 100vh;
+}
+
+/* إخفاء وميض الخطوط أو تغيّر التخطيط عند الفتح الأول وإظهار الواجهة كاملة بعد الجاهزية */
+.page-shell {
+  opacity: 1;
+  transition: opacity 0.2s ease;
+}
+
+html.is-hydrating .page-shell {
+  opacity: 0;
+}
+
+.site-boot-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+html.is-hydrating .site-boot-loader {
+  opacity: 1;
+  visibility: visible;
+}
+
+.boot-spinner-ring {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 3px solid var(--primary-soft);
+  border-top-color: var(--primary);
+  animation: bootSpin 0.72s linear infinite;
+}
+
+@keyframes bootSpin {
+  to { transform: rotate(360deg); }
 }
 
 /* الزخرفة الإسلامية الهندسية المتكررة المطابقة لخلفية التطبيق (تعمل محلياً وعلى الويب) */
@@ -548,15 +589,8 @@ button {
 }
 
 .hero-copy > * {
-  animation: heroFadeUp 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: none;
 }
-.hero-copy > *:nth-child(1) { animation-delay: 0.04s; }
-.hero-copy > *:nth-child(2) { animation-delay: 0.12s; }
-.hero-copy > *:nth-child(3) { animation-delay: 0.20s; }
-.hero-copy > *:nth-child(4) { animation-delay: 0.28s; }
-.hero-copy > *:nth-child(5) { animation-delay: 0.35s; }
-.hero-copy > *:nth-child(6) { animation-delay: 0.42s; }
-.hero-copy > *:nth-child(7) { animation-delay: 0.49s; }
 
 .hero-grid {
   display: grid;
@@ -867,13 +901,17 @@ button {
 .hero-shot-awaiting {
   position: relative;
   z-index: 1;
-  display: flex;
+  display: none;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
   gap: 12px;
   padding: 28px 20px;
+}
+
+.phone-screen.is-error .hero-shot-awaiting {
+  display: flex;
 }
 
 .hero-awaiting-logo {
@@ -2402,16 +2440,25 @@ button {
   object-position: top center;
   cursor: zoom-in;
   display: block;
+  opacity: 0;
+  transition: opacity 0.16s ease;
 }
 
-.shot-screen-area.has-real-image .shot-placeholder {
+.shot-screen-area.has-real-image .shot-img {
+  opacity: 1;
+}
+
+.shot-screen-area .shot-placeholder {
   display: none;
+}
+
+.shot-screen-area.is-error .shot-placeholder {
+  display: flex;
 }
 
 .shot-placeholder {
   padding: 28px 14px 16px;
   text-align: center;
-  display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;

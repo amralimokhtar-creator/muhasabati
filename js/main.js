@@ -92,7 +92,7 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         });
       },
-      { threshold: 0.1 }
+      { rootMargin: '160px 0px', threshold: 0.02 }
     );
     revealEls.forEach((el) => revealObserver.observe(el));
   } else {
@@ -422,24 +422,33 @@ document.addEventListener('DOMContentLoaded', () => {
         if (token !== loadToken) return;
         if (idx >= candidates.length) {
           heroImg.style.display = 'none';
-          if (heroAwaiting) heroAwaiting.style.display = 'flex';
           heroPhone.classList.remove('has-hero-shot');
+          heroPhone.classList.add('is-error');
+          if (heroAwaiting) heroAwaiting.style.display = 'flex';
           return;
         }
         const url = candidates[idx++];
 
         if (firstPaint) {
-          heroImg.decoding = 'async';
+          heroImg.decoding = 'sync';
           heroImg.fetchPriority = 'high';
+          if (heroImg.getAttribute('src') === url && heroImg.complete && heroImg.naturalWidth > 0) {
+            firstPaint = false;
+            heroImg.style.display = 'block';
+            heroPhone.classList.add('has-hero-shot');
+            heroPhone.classList.remove('is-error');
+            return;
+          }
           heroImg.onload = () => {
             if (token !== loadToken) return;
             firstPaint = false;
             heroImg.style.display = 'block';
             if (heroAwaiting) heroAwaiting.style.display = 'none';
             heroPhone.classList.add('has-hero-shot');
+            heroPhone.classList.remove('is-error');
           };
           heroImg.onerror = tryNext;
-          heroImg.src = url;
+          if (heroImg.getAttribute('src') !== url) heroImg.src = url;
           return;
         }
 

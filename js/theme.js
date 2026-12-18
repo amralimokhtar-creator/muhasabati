@@ -37,7 +37,7 @@
     }
   }
 
-  // تطبيق فوري قبل اكتمال الرسم لمنع أي وميض لوني + تهيئة مسبقة لصورة الهاتف بالسمة النشطة
+  // تطبيق فوري قبل اكتمال الرسم لمنع أي وميض لوني + منع ظهور النص أو اللقطات قبل جاهزية الخطوط والصورة الأولى
   let initialTheme = DEFAULT_THEME;
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -48,7 +48,9 @@
   document.documentElement.setAttribute('data-theme', initialTheme);
 
   const pathName = (location && location.pathname) || '';
-  if (!/\/(?:admin|privacy)\.html$/i.test(pathName) && document.head) {
+  const isHomePage = !/\/(?:admin|privacy)\.html$/i.test(pathName);
+
+  if (isHomePage && document.head) {
     const preloadHero = document.createElement('link');
     preloadHero.rel = 'preload';
     preloadHero.as = 'image';
@@ -57,12 +59,40 @@
     document.head.appendChild(preloadHero);
   }
 
+  document.documentElement.classList.add('is-hydrating');
+  let hydrationDone = false;
+  const finishHydration = () => {
+    if (hydrationDone) return;
+    hydrationDone = true;
+    document.documentElement.classList.remove('is-hydrating');
+  };
+  setTimeout(finishHydration, 950);
+
   document.addEventListener('DOMContentLoaded', () => {
     applyTheme(initialTheme);
     document.querySelectorAll('[data-set-theme]').forEach((btn) => {
       btn.addEventListener('click', () => {
         applyTheme(btn.getAttribute('data-set-theme'));
       });
+    });
+
+    const waitImg = (img) => {
+      if (!img) return Promise.resolve();
+      if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+      return new Promise((resolve) => {
+        const done = () => resolve();
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', done, { once: true });
+        setTimeout(done, 850);
+      });
+    };
+
+    const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready.catch(() => {}) : Promise.resolve();
+    const logoImg = document.querySelector('.brand-logo');
+    const heroShot = isHomePage ? document.getElementById('heroRealShotImg') : null;
+
+    Promise.all([fontsReady, waitImg(logoImg), waitImg(heroShot)]).then(() => {
+      requestAnimationFrame(finishHydration);
     });
   });
 
