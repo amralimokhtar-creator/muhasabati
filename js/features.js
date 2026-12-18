@@ -1112,9 +1112,15 @@
     }
     renderActivePillar();
 
+    const tabsBar = document.getElementById('featureTabsBar');
     const activeBtn = document.querySelector(`.feature-tab-btn[data-pillar-idx="${activePillarIndex}"]`);
-    if (activeBtn && activeBtn.scrollIntoView) {
-      activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    if (tabsBar && activeBtn && tabsBar.scrollWidth > tabsBar.clientWidth) {
+      const barRect = tabsBar.getBoundingClientRect();
+      const btnRect = activeBtn.getBoundingClientRect();
+      const delta = (btnRect.left + btnRect.width / 2) - (barRect.left + barRect.width / 2);
+      if (Math.abs(delta) > 2) {
+        tabsBar.scrollBy({ left: delta, behavior: 'smooth' });
+      }
     }
 
     if (scrollPanelIntoView) {
