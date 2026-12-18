@@ -76,9 +76,9 @@ document.addEventListener('DOMContentLoaded', () => {
     navLinks.prepend(navSlidingPill);
   }
 
-  const syncNavPill = () => {
+  const syncNavPill = (animate) => {
     if (!navLinks || !navSlidingPill || window.innerWidth <= 1080) {
-      if (navLinks) navLinks.classList.remove('has-pill');
+      if (navLinks) navLinks.classList.remove('has-pill', 'is-pill-ready');
       return;
     }
     const activeLink = navLinks.querySelector('a.active') || navAnchors[0];
@@ -86,9 +86,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const navRect = navLinks.getBoundingClientRect();
     const linkRect = activeLink.getBoundingClientRect();
     if (!linkRect.width) return;
+    if (!animate) {
+      navLinks.classList.remove('is-pill-ready');
+    }
     navLinks.style.setProperty('--pill-x', `${(linkRect.left - navRect.left).toFixed(1)}px`);
     navLinks.style.setProperty('--pill-w', `${linkRect.width.toFixed(1)}px`);
     navLinks.classList.add('has-pill');
+    if (!animate) {
+      requestAnimationFrame(() => navLinks.classList.add('is-pill-ready'));
+    }
   };
 
   if ('IntersectionObserver' in window && sections.length && navAnchors.length) {
@@ -100,7 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
             navAnchors.forEach((a) => {
               a.classList.toggle('active', a.getAttribute('href') === `#${id}`);
             });
-            syncNavPill();
+            syncNavPill(true);
           }
         });
       },
@@ -112,15 +118,15 @@ document.addEventListener('DOMContentLoaded', () => {
   navAnchors.forEach((a) => {
     a.addEventListener('click', () => {
       navAnchors.forEach((item) => item.classList.toggle('active', item === a));
-      syncNavPill();
+      syncNavPill(true);
     });
   });
 
-  window.addEventListener('resize', syncNavPill, { passive: true });
+  window.addEventListener('resize', () => syncNavPill(false), { passive: true });
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(syncNavPill).catch(() => {});
+    document.fonts.ready.then(() => syncNavPill(false)).catch(() => {});
   }
-  requestAnimationFrame(syncNavPill);
+  syncNavPill(false);
 
   // ── 4. حركة رفع لطيفة بالـ transform فقط عند التمرير (دون إخفاء أي عنصر) ──
   const revealEls = document.querySelectorAll('.reveal');

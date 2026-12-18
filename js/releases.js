@@ -535,7 +535,12 @@
       return;
     }
 
-    const duration = 900;
+    const formattedFinal = formatArabicNumber(finalValue);
+    if (el.textContent.trim() === formattedFinal) {
+      return;
+    }
+
+    const duration = 650;
     const startTime = performance.now();
 
     function frame(now) {

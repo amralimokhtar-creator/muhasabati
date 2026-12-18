@@ -1,16 +1,16 @@
-/* Service Worker لموقع مُحَاسَبَتِي الرسمي — تخزين ذكي للواجهة والأصول للفتح السريع والأوفلاين */
-const CACHE_NAME = 'muhasabati-web-v1.4.4-pwa9';
+/* Service Worker لموقع مُحَاسَبَتِي الرسمي — تحديث فوري للكود (HTML/CSS/JS) وتخزين سريع للأصول */
+const CACHE_NAME = 'muhasabati-web-v1.4.4-pwa10';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './privacy.html',
   './manifest.webmanifest',
-  './css/styles.css',
-  './js/theme.js',
-  './js/main.js',
-  './js/features.js',
-  './js/releases.js',
-  './js/contact.js',
+  './css/styles.css?v=10',
+  './js/theme.js?v=10',
+  './js/main.js?v=10',
+  './js/features.js?v=10',
+  './js/releases.js?v=10',
+  './js/contact.js?v=10',
   './assets/logo.webp',
   './assets/qr-download.svg',
   './assets/fonts/alexandria.woff2',
@@ -46,13 +46,15 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // استراتيجية Network-first لصفحات HTML لتظهر التحديثات فوراً
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {
+  // استراتيجية Network-first لصفحات HTML وملفات CSS/JS لضمان تطابق الكود مع الواجهة فوراً بعد أي تحديث
+  if (req.mode === 'navigate' || /\.(?:html|css|js)$/i.test(url.pathname)) {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
+          }
           return res;
         })
         .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))

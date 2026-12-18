@@ -940,7 +940,7 @@
       </div>
     `;
 
-    const syncSubtabPill = () => {
+    const syncSubtabPill = (animate) => {
       const bar = document.getElementById('pillarSubtabsBar');
       if (!bar) return;
       const activeBtn = bar.querySelector('.pillar-subtab-btn.active');
@@ -948,9 +948,15 @@
       const barRect = bar.getBoundingClientRect();
       const btnRect = activeBtn.getBoundingClientRect();
       if (!btnRect.width) return;
+      if (!animate) {
+        bar.classList.remove('is-subpill-ready');
+      }
       bar.style.setProperty('--subpill-x', `${(btnRect.left - barRect.left).toFixed(1)}px`);
       bar.style.setProperty('--subpill-w', `${btnRect.width.toFixed(1)}px`);
       bar.classList.add('has-subpill');
+      if (!animate) {
+        requestAnimationFrame(() => bar.classList.add('is-subpill-ready'));
+      }
     };
 
     const hydrateDetailLayout = () => {
@@ -1110,7 +1116,7 @@
           b.classList.toggle('active', active);
           b.setAttribute('aria-selected', String(active));
         });
-        syncSubtabPill();
+        syncSubtabPill(true);
         const layoutEl = document.getElementById('pillarDetailLayout');
         if (layoutEl) {
           layoutEl.innerHTML = showScreens ? screensPaneHtml : detailsPaneHtml;
@@ -1120,9 +1126,9 @@
     });
 
     hydrateDetailLayout();
-    requestAnimationFrame(syncSubtabPill);
+    syncSubtabPill(false);
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(syncSubtabPill).catch(() => {});
+      document.fonts.ready.then(() => syncSubtabPill(false)).catch(() => {});
     }
 
     void panel.offsetWidth;
@@ -1357,7 +1363,7 @@
       let pending = batch.length;
       const next = () => {
         pending--;
-        if (pending <= 0 && queue.length) setTimeout(pumpBatch, 180);
+        if (pending <= 0 && queue.length) setTimeout(pumpBatch, 260);
       };
       batch.forEach((src) => {
         const im = new Image();
@@ -1370,12 +1376,12 @@
 
     const startWarmup = () => {
       if ('requestIdleCallback' in window) {
-        requestIdleCallback(() => pumpBatch(), { timeout: 1800 });
+        requestIdleCallback(() => pumpBatch(), { timeout: 2500 });
       } else {
-        setTimeout(pumpBatch, 1000);
+        setTimeout(pumpBatch, 1500);
       }
     };
-    setTimeout(startWarmup, 600);
+    setTimeout(startWarmup, 1400);
   }
 
   document.addEventListener('DOMContentLoaded', mountFeaturesEncyclopedia);
