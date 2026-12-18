@@ -121,7 +121,7 @@ window.MUHASABATI_EN = {
     'highlights.c3_t3': 'Drive backup',
 
     // ── Features Section ──
-    'features.kicker': 'Complete Encyclopedia • 11 Pillars',
+    'features.kicker': 'Complete Encyclopedia • 12 Pillars',
     'features.title': 'Explore every feature in Muhasabati in detail',
     'features.subtitle': 'Browse every section of the app with interactive real-device screenshot carousels and full-resolution preview zoom.',
     'features.loading': 'Loading complete features encyclopedia...',
@@ -268,7 +268,7 @@ window.MUHASABATI_EN = {
   pillars: {
     dashboard: {
       tabLabel: 'Home & Clock',
-      badge: 'Pillar 1 of 11',
+      badge: 'Pillar 1 of 12',
       title: 'Home Screen & Smart Astronomical Clock',
       subtitle: 'Your daily gateway of faith: next prayer countdown, midnight & last third of the night, Ramadan crescent/lantern, Daily Compass, and Daily Qabas on one calm screen.',
       features: [
@@ -289,7 +289,7 @@ window.MUHASABATI_EN = {
     },
     accountability: {
       tabLabel: 'Muhasabah & Stats',
-      badge: 'Pillar 2 of 11',
+      badge: 'Pillar 2 of 12',
       title: 'Daily Self-Accountability & Worship Analytics',
       subtitle: 'A structured, gradual self-accountability system across 6 daily periods from midnight to sleep, paired with accurate daily, weekly, monthly, and yearly indicators.',
       features: [
@@ -309,7 +309,7 @@ window.MUHASABATI_EN = {
     },
     quran: {
       tabLabel: 'Noble Quran',
-      badge: 'Pillar 3 of 11',
+      badge: 'Pillar 3 of 12',
       title: 'Complete Mushaf, Recitations & Tafsir Library',
       subtitle: 'A rich digital Mushaf crafted in Muhasabati’s identity — supporting 3 Mushafs/narrations, Hafs & Warsh audio, I’rab, the Ten Qira’at, and a full tafsir library.',
       features: [
@@ -335,7 +335,7 @@ window.MUHASABATI_EN = {
     },
     awrad: {
       tabLabel: 'Daily Awrad',
-      badge: 'Pillar 4 of 11',
+      badge: 'Pillar 4 of 12',
       title: 'Comprehensive Awrad & Sequential Tafsir Khatmah',
       subtitle: 'Build your personal daily litany (Quran, tafsir & reflection, hadith, dhikr, dua) and complete it smoothly in a guided step-by-step session.',
       features: [
@@ -354,7 +354,7 @@ window.MUHASABATI_EN = {
     },
     hadith: {
       tabLabel: 'Hadith & Seerah',
-      badge: 'Pillar 5 of 11',
+      badge: 'Pillar 5 of 12',
       title: 'Prophetic Hadith & Seerah Encyclopedia',
       subtitle: 'Complete offline Sahih al-Bukhari and Sahih Muslim (14,736 hadiths, zero extra downloads), alongside the 40 Nawawi, Jawami’ al-Kalim, and the Seerah journey.',
       features: [
@@ -372,7 +372,7 @@ window.MUHASABATI_EN = {
     },
     athkar: {
       tabLabel: 'Adhkar & Hisn',
-      badge: 'Pillar 6 of 11',
+      badge: 'Pillar 6 of 12',
       title: 'Daily Adhkar & Complete Hisn al-Muslim',
       subtitle: 'Organized remembrances that adapt automatically to the time of day, paired with a smooth tactile counter and the complete Fortress of the Muslim.',
       features: [
@@ -387,7 +387,7 @@ window.MUHASABATI_EN = {
     },
     tasbeeh: {
       tabLabel: 'Tasbeeh',
-      badge: 'Pillar 7 of 11',
+      badge: 'Pillar 7 of 12',
       title: 'Digital Tasbeeh & Focus Mode (Khushu’)',
       subtitle: 'A serene design crafted for presence of heart — combining a rich classic counter with a distraction-free Focus Mode.',
       features: [
@@ -401,27 +401,44 @@ window.MUHASABATI_EN = {
       }
     },
     prayer: {
-      tabLabel: 'Prayer, Qibla & Qadaa',
-      badge: 'Pillar 8 of 11',
-      title: 'Prayer Times, Qibla & Missed Prayers (Qadaa)',
-      subtitle: 'Everything related to Salah in one hub: high-precision astronomical times & Adhan, Qibla compass, Imsakiyah, prayer guide, and Qadaa journey.',
+      tabLabel: 'Prayer & Qibla',
+      badge: 'Pillar 8 of 12',
+      title: 'Prayer Times, Adhan & Qibla',
+      subtitle: 'Everything related to Salah in one hub: high-precision astronomical times & Adhan, Qibla compass, Imsakiyah, and purification & prayer guides.',
       features: [
         { title: 'High-Precision Astronomical Times & Adhan', desc: 'GPS or offline city selection, major calculation authorities, Standard & Hanafi Asr schools, high-latitude handling, safety minute offsets, and Hijri adjustment.' },
         { title: 'Haramain Adhan Library & Per-Prayer Rules', desc: 'Authentic muezzins from Masjid al-Haram and Masjid an-Nabawi, dedicated Fajr Adhan separation, custom pre-Adhan/Iqamah alerts, and silent-mode override per prayer.' },
         { title: 'Purification & 21-Prayer Illustrated Guide', desc: 'Step-by-step guides for Wudu, Ghusl, Tayammum, prayer posture, and common mistakes — plus 21 prayer types (Fard, Sunnah, Duha, Ishraq, Qiyam, Witr, Istikhara, Eclipse, Janazah).' },
-        { title: 'Qibla Compass, Imsakiyah & Travel Calculator', desc: 'Accurate compass locating the Kaaba direction, weekly/monthly Hijri & Gregorian timetables, and a smart travel calculator for combining and shortening prayers.' },
-        { title: 'Structured Missed Prayers (Qadaa) Journey', desc: 'Calculate missed prayers accurately, build an approachable daily repayment plan with undo support, and earn the “Debt Cleared” badge upon completion.' }
+        { title: 'Qibla Compass, Imsakiyah & Travel Calculator', desc: 'Accurate compass locating the Kaaba direction, weekly/monthly Hijri & Gregorian timetables, and a smart travel calculator for combining and shortening prayers.' }
       ],
       shots: {
         '15-prayer-hub': { title: 'Prayer Hub & Learning Guides', caption: 'Compact clock, prayer timetable strip, purification & prayer lessons, and guide to 21 prayer types.' },
         '15b-prayer-tools': { title: 'Prayer Tools, Calendar & Imsakiyah', caption: 'Quick access to Adhan settings, post-prayer Adhkar, travel calculator, Istikhara, and Imsakiyah timetable.' },
-        '16-qibla-compass': { title: 'Accurate Qibla Compass', caption: 'Find the Kaaba via compass, camera AR, shadow, sun, and moon with exact bearing angle and distance to Makkah.' },
-        '16b-prayer-qadaa': { title: 'Missed Prayers (Qadaa) Journey', caption: '4-step wizard to calculate missed prayers and follow a manageable daily schedule to clear them.' }
+        '16-qibla-compass': { title: 'Accurate Qibla Compass', caption: 'Find the Kaaba via compass, camera AR, shadow, sun, and moon with exact bearing angle and distance to Makkah.' }
+      }
+    },
+    qadaa: {
+      tabLabel: 'Missed Prayers (Qadaa)',
+      badge: 'Pillar 9 of 12',
+      title: 'Missed Prayers (Qadaa) Journey',
+      subtitle: 'A structured 4-step guided wizard to calculate missed prayers accurately, choose your juristic methodology and daily pace, and track progress until your obligation is cleared.',
+      features: [
+        { title: '3 Accurate Ways to Calculate Missed Prayers', desc: 'By Dates (auto-calculates age of maturity at 15 up to your commitment date), Manual Entry, or automatically pulling unlogged prayers from your Muhasabah record.' },
+        { title: 'Choose Your Juristic Methodology Clearly', desc: 'View estimated missed prayers and duration while choosing between the Majority of Scholars (the Four Imams: making up missed prayers until cleared) or the view of scholars such as Ibn Hazm and Ibn Taymiyyah (sincere repentance, strict observance of obligatory prayers, and abundant voluntary acts).' },
+        { title: '4 Flexible Daily Plans with Completion Date', desc: 'Pick your pace: Moderate (day-for-day, 5 prayers/day), Double (10/day), Intensive (15/day), or Flexible with no fixed quota — with automatic Hijri and Gregorian completion dates.' },
+        { title: 'One-Tap Logging & Motivational Milestones', desc: 'A live tracker showing remaining count, completion percentage, milestone markers (10%, 25%, 50%, 75%, 100%), +1 buttons per prayer, a Full Day (+5) button, and custom logging.' },
+        { title: 'Undo Support & “Debt Cleared” Badge', desc: 'Full flexibility to adjust your plan or undo any mistaken entry, rewarded with the permanent “Debt Cleared” emblem in your Badge Vault upon completion.' }
+      ],
+      shots: {
+        '16b-qadaa-calc': { title: 'Step 1: Accurate Qadaa Calculation', caption: 'Choose calculation by dates (auto maturity age 15), manual entry, or unlogged prayers from Muhasabah.' },
+        '16c-qadaa-fiqh': { title: 'Step 2: Estimate & Juristic Methodology', caption: 'Estimated missed prayers and duration alongside a clear choice of juristic methodology.' },
+        '16d-qadaa-plan': { title: 'Step 4: Daily Repayment Plan', caption: 'Moderate (5/day), Double (10/day), Intensive (15/day), or Flexible with expected Hijri and Gregorian completion dates.' },
+        '16e-qadaa-tracker': { title: 'Active Qadaa Journey Tracker Card', caption: 'Remaining prayers, completion rate, progress milestones (10%–100%), and one-tap logging (+1, +5, or custom).' }
       }
     },
     challenges: {
       tabLabel: 'Challenges & Ranks',
-      badge: 'Pillar 9 of 11',
+      badge: 'Pillar 10 of 12',
       title: 'Faith Challenges, Rank Ladder & Companions',
       subtitle: 'An uplifting motivation system combining 10 spiritual ranks (Maqamat), customizable challenges with a Lifeline, a Badge Vault, and Companions of Paradise.',
       features: [
@@ -439,7 +456,7 @@ window.MUHASABATI_EN = {
     },
     zakat: {
       tabLabel: 'Charity & Zakat',
-      badge: 'Pillar 10 of 11',
+      badge: 'Pillar 11 of 12',
       title: 'Secret Charity, Zakat Calculator & Hawl Tracker',
       subtitle: 'A private financial space that protects the modesty of your charity while simplifying cash/gold/Fitr Zakat calculations and lunar Hawl tracking.',
       features: [
@@ -455,7 +472,7 @@ window.MUHASABATI_EN = {
     },
     widgets: {
       tabLabel: 'Widgets & Themes',
-      badge: 'Pillar 11 of 11',
+      badge: 'Pillar 12 of 12',
       title: 'Smart Widgets, Four Themes & Cloud Backup',
       subtitle: 'A flexible personal experience extending to your home screen, with full control over themes, navigation bar layout, and secure backups.',
       features: [
