@@ -66,9 +66,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ── 3. تتبع القسم النشط في شريط التنقل + مؤشر انزلاق سحري ──
-  const sections = Array.from(document.querySelectorAll('section[id]'));
   const navAnchors = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
+  const navTargetIds = new Set(navAnchors.map((a) => a.getAttribute('href').slice(1)));
+  const sections = Array.from(document.querySelectorAll('section[id]')).filter((sec) => navTargetIds.has(sec.id));
   let navSlidingPill = null;
+  let navScrollLockUntil = 0;
   if (navLinks && !reducedMotion) {
     navSlidingPill = document.createElement('span');
     navSlidingPill.className = 'nav-sliding-pill';
@@ -100,27 +102,35 @@ document.addEventListener('DOMContentLoaded', () => {
   if ('IntersectionObserver' in window && sections.length && navAnchors.length) {
     const navObserver = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const id = entry.target.getAttribute('id');
-            navAnchors.forEach((a) => {
-              a.classList.toggle('active', a.getAttribute('href') === `#${id}`);
-            });
-            syncNavPill(true);
-          }
+        if (Date.now() < navScrollLockUntil) return;
+        const visibleEntry = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (!visibleEntry) return;
+        const id = visibleEntry.target.getAttribute('id');
+        navAnchors.forEach((a) => {
+          a.classList.toggle('active', a.getAttribute('href') === `#${id}`);
         });
+        syncNavPill(true);
       },
-      { rootMargin: '-32% 0px -55% 0px' }
+      { rootMargin: '-28% 0px -48% 0px', threshold: [0.01, 0.15] }
     );
     sections.forEach((sec) => navObserver.observe(sec));
   }
 
   navAnchors.forEach((a) => {
     a.addEventListener('click', () => {
+      navScrollLockUntil = Date.now() + 950;
       navAnchors.forEach((item) => item.classList.toggle('active', item === a));
       syncNavPill(true);
     });
   });
+
+  if ('onscrollend' in window) {
+    window.addEventListener('scrollend', () => {
+      navScrollLockUntil = 0;
+    }, { passive: true });
+  }
 
   window.addEventListener('resize', () => syncNavPill(false), { passive: true });
   if (document.fonts && document.fonts.ready) {

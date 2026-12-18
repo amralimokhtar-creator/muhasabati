@@ -416,8 +416,14 @@ button {
   background: var(--primary-soft);
 }
 
+.nav-links.has-pill a:hover,
 .nav-links.has-pill a.active {
   background: transparent;
+  color: var(--primary-deep);
+}
+
+.nav-links.has-pill a.active {
+  color: var(--text-primary);
 }
 
 .nav-actions {
