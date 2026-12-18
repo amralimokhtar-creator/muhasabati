@@ -777,6 +777,7 @@
               data-shot-code="${escapeHtml(shot.code)}"
               alt="${escapeHtml(shot.title)}"
               class="shot-img"
+              loading="lazy"
               decoding="async"
             >
             <div class="shot-placeholder">
@@ -1346,8 +1347,7 @@
   function scheduleRemainingScreenshotsWarmup() {
     const queue = [];
     const seen = new Set();
-    PILLARS.forEach((p, idx) => {
-      if (idx === 0) return;
+    PILLARS.forEach((p) => {
       (p.screenshots || []).forEach((s) => {
         if (s.file && !seen.has(s.file)) {
           seen.add(s.file);
