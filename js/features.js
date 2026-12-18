@@ -733,11 +733,19 @@
 
   const SCREENSHOT_EXTS = ['webp', 'png', 'jpg', 'jpeg'];
 
-  function attachScreenshotLoader(imgEl, shotOrCode, onSuccess, onAllFailed) {
+  function getThumbPath(filePath) {
+    if (!filePath || !filePath.startsWith('assets/screenshots/')) return filePath;
+    if (filePath.includes('/thumbs/')) return filePath;
+    return filePath.replace('assets/screenshots/', 'assets/screenshots/thumbs/');
+  }
+
+  function attachScreenshotLoader(imgEl, shotOrCode, onSuccess, onAllFailed, preferThumb = false) {
     const filePath = typeof shotOrCode === 'string' ? null : shotOrCode.file;
     const code = typeof shotOrCode === 'string' ? shotOrCode : shotOrCode.code;
+    const thumbPath = preferThumb && filePath ? getThumbPath(filePath) : null;
     const candidates = [];
-    if (filePath) candidates.push(filePath);
+    if (thumbPath) candidates.push(thumbPath);
+    if (filePath && !candidates.includes(filePath)) candidates.push(filePath);
     SCREENSHOT_EXTS.forEach((ext) => {
       const candidate = `assets/screenshots/${code}.${ext}`;
       if (!candidates.includes(candidate)) candidates.push(candidate);
@@ -756,8 +764,10 @@
       if (onSuccess) onSuccess(imgEl.src);
     };
     imgEl.onerror = tryNext;
-    if (filePath && imgEl.getAttribute('src') === filePath) {
-      idx = 1;
+    const initialSrc = imgEl.getAttribute('src');
+    const matchedIdx = initialSrc ? candidates.indexOf(initialSrc) : -1;
+    if (matchedIdx !== -1) {
+      idx = matchedIdx + 1;
       if (imgEl.complete && imgEl.naturalWidth > 0) {
         if (onSuccess) onSuccess(imgEl.src);
       }
@@ -767,17 +777,18 @@
   }
 
   function renderScreenshotCard(shot, flatIdx, cardIdx) {
+    const displaySrc = getThumbPath(shot.file) || shot.file || '';
     return `
       <figure class="shot-card${cardIdx === 0 ? ' is-spotlight' : ''}" data-shot-index="${flatIdx}" data-carousel-idx="${cardIdx}" style="animation-delay:${Math.min(cardIdx * 40, 200)}ms">
         <div class="shot-phone-frame">
           <div class="shot-screen-area">
             <img
-              src="${escapeHtml(shot.file || '')}"
+              src="${escapeHtml(displaySrc)}"
               data-shot-file="${escapeHtml(shot.file || '')}"
               data-shot-code="${escapeHtml(shot.code)}"
               alt="${escapeHtml(shot.title)}"
               class="shot-img"
-              loading="lazy"
+              loading="eager"
               decoding="async"
             >
             <div class="shot-placeholder">
@@ -1092,7 +1103,8 @@
             img.style.display = 'none';
             wrap.classList.remove('has-real-image');
             wrap.classList.add('is-error');
-          }
+          },
+          true
         );
       };
 
@@ -1280,10 +1292,28 @@
       </div>
     `;
 
-    container.querySelectorAll('.feature-tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        selectPillar(Number(btn.getAttribute('data-pillar-idx') || 0), true);
+    const prefetchedPillars = new Set();
+    const prefetchPillarThumbs = (pIdx) => {
+      if (prefetchedPillars.has(pIdx)) return;
+      prefetchedPillars.add(pIdx);
+      const p = PILLARS[pIdx];
+      if (!p || !p.screenshots) return;
+      p.screenshots.forEach((s) => {
+        const src = getThumbPath(s.file);
+        if (!src) return;
+        const im = new Image();
+        im.decoding = 'async';
+        im.src = src;
       });
+    };
+
+    container.querySelectorAll('.feature-tab-btn').forEach((btn) => {
+      const pIdx = Number(btn.getAttribute('data-pillar-idx') || 0);
+      btn.addEventListener('click', () => {
+        selectPillar(pIdx, true);
+      });
+      btn.addEventListener('mouseenter', () => prefetchPillarThumbs(pIdx), { passive: true });
+      btn.addEventListener('focus', () => prefetchPillarThumbs(pIdx), { passive: true });
     });
 
     renderActivePillar();
@@ -1349,21 +1379,22 @@
     const seen = new Set();
     PILLARS.forEach((p) => {
       (p.screenshots || []).forEach((s) => {
-        if (s.file && !seen.has(s.file)) {
-          seen.add(s.file);
-          queue.push(s.file);
+        const thumb = getThumbPath(s.file);
+        if (thumb && !seen.has(thumb)) {
+          seen.add(thumb);
+          queue.push(thumb);
         }
       });
     });
     if (!queue.length) return;
 
     const pumpBatch = () => {
-      const batch = queue.splice(0, 2);
+      const batch = queue.splice(0, 4);
       if (!batch.length) return;
       let pending = batch.length;
       const next = () => {
         pending--;
-        if (pending <= 0 && queue.length) setTimeout(pumpBatch, 260);
+        if (pending <= 0 && queue.length) setTimeout(pumpBatch, 60);
       };
       batch.forEach((src) => {
         const im = new Image();
@@ -1374,14 +1405,7 @@
       });
     };
 
-    const startWarmup = () => {
-      if ('requestIdleCallback' in window) {
-        requestIdleCallback(() => pumpBatch(), { timeout: 2500 });
-      } else {
-        setTimeout(pumpBatch, 1500);
-      }
-    };
-    setTimeout(startWarmup, 1400);
+    setTimeout(pumpBatch, 300);
   }
 
   document.addEventListener('DOMContentLoaded', mountFeaturesEncyclopedia);

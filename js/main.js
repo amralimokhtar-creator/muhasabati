@@ -498,7 +498,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const loadRealHeroShot = () => {
       const token = ++loadToken;
       const activeTheme = document.documentElement.getAttribute('data-theme') || 'light';
-      const candidates = [];
+      const candidates = [`assets/screenshots/thumbs/01-dashboard-top-${activeTheme}.webp`];
       exts.forEach((ext) => candidates.push(`assets/screenshots/01-dashboard-top-${activeTheme}.${ext}`));
       exts.forEach((ext) => candidates.push(`assets/screenshots/01-dashboard-top.${ext}`));
 
