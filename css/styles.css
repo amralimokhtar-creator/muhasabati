@@ -4748,3 +4748,659 @@ html[lang="en"] .verse-arabic-script {
   text-align: right;
   unicode-bidi: isolate;
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   تحسينات شاملة ومخصّصة للهاتف فقط (<= 768px حتى 320px)
+   لا تؤثر نهائياً على عرض سطح المكتب (> 768px)
+   ══════════════════════════════════════════════════════════════════════ */
+.mobile-sticky-cta {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  html {
+    scroll-padding-top: 74px;
+  }
+
+  .container {
+    padding-inline: 14px;
+  }
+
+  .section {
+    padding: 48px 0;
+  }
+
+  .section-header {
+    margin-bottom: 26px;
+  }
+
+  .section-title {
+    font-size: clamp(1.38rem, 5.4vw, 1.85rem);
+    line-height: 1.38;
+  }
+
+  .section-subtitle {
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+
+  /* منع تكبير المتصفح التلقائي عند الكتابة داخل الحقول على iOS / Android */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  /* التفاف آمن للروابط والرموز الطويلة لمنع التمرير الأفقي على أصغر الشاشات */
+  .share-url-chip,
+  .ticket-code,
+  .shot-file-hint,
+  .changelog-content,
+  .inline-ticket-code {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  /* أهداف لمس مريحة (>= 44px) */
+  .nav-links a,
+  .faq-item summary,
+  .feature-tab-btn,
+  .support-tab-btn,
+  .ticket-subtab,
+  .quick-search-close,
+  .lightbox-close {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .nav-links a,
+  .faq-item summary {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .quick-search-close,
+  .lightbox-close {
+    min-width: 44px;
+    justify-content: center;
+  }
+
+  /* ── Hero للهاتف: إخفاء بطاقة QR غير المفيدة على شاشة الهاتف وضبط الهاتف ── */
+  .hero-section {
+    padding: 28px 0 24px;
+  }
+
+  .hero-grid {
+    gap: 28px;
+  }
+
+  .hero-desc {
+    font-size: 0.92rem;
+    line-height: 1.68;
+    margin-bottom: 18px;
+  }
+
+  .hero-meta-strip {
+    gap: 8px 14px;
+    font-size: 0.78rem;
+  }
+
+  .hero-live-cards {
+    grid-template-columns: 1fr;
+    max-width: 340px;
+    width: 100%;
+    margin-inline: auto;
+  }
+
+  .qr-mini-card {
+    display: none;
+  }
+
+  .live-metric-card {
+    justify-content: center;
+    padding: 12px 16px;
+  }
+
+  .phone-stage {
+    width: min(272px, 78vw);
+    padding: 8px;
+    border-radius: 34px;
+  }
+
+  .phone-screen {
+    border-radius: 26px;
+  }
+
+  .theme-preview-bar {
+    max-width: 100%;
+    padding: 10px;
+  }
+
+  .theme-preview-pill {
+    min-height: 34px;
+    padding: 5px 10px;
+    font-size: 0.74rem;
+  }
+
+  /* ── آيات التحفيز والإحصائيات والركائز ── */
+  .motivation-verses-section {
+    padding: 40px 0;
+  }
+
+  .verse-motivation-card {
+    padding: 20px 16px;
+    border-radius: 20px;
+  }
+
+  .verse-arabic-script {
+    font-size: clamp(1.18rem, 4.8vw, 1.42rem);
+    line-height: 2;
+  }
+
+  .stats-grid {
+    gap: 10px;
+  }
+
+  .stat-card {
+    padding: 14px 10px;
+    border-radius: 16px;
+  }
+
+  .stat-num {
+    font-size: 1.38rem;
+  }
+
+  .stat-label {
+    font-size: 0.76rem;
+    line-height: 1.4;
+  }
+
+  .pillar-card {
+    padding: 18px 16px;
+    border-radius: 20px;
+  }
+
+  /* ── موسوعة المميزات الـ ١١ (#features) ── */
+  .feature-sidebar {
+    top: 70px;
+    padding: 8px 10px;
+    border-radius: 16px;
+  }
+
+  .feature-tabs-bar {
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    gap: 6px;
+  }
+
+  .feature-tab-btn {
+    scroll-snap-align: start;
+    padding: 8px 12px;
+    font-size: 0.8rem;
+    min-height: 40px;
+  }
+
+  .feature-pillar-panel {
+    padding: 16px 12px;
+    border-radius: 20px;
+  }
+
+  .pillar-header-top-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .pillar-badge-group {
+    justify-content: flex-start;
+  }
+
+  .pillar-panel-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .pillar-panel-nav .btn {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: 0.8rem;
+  }
+
+  .pillar-panel-title {
+    font-size: 1.24rem;
+    line-height: 1.38;
+  }
+
+  .pillar-panel-subtitle {
+    font-size: 0.86rem;
+    line-height: 1.6;
+  }
+
+  .pillar-subtabs-bar {
+    width: 100%;
+    display: flex;
+  }
+
+  .pillar-subtab-btn {
+    flex: 1;
+    justify-content: center;
+    min-height: 42px;
+    padding: 8px 10px;
+    font-size: 0.8rem;
+  }
+
+  .pillar-shots-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .pillar-shots-meta {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .shots-carousel-track {
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px 14px 12px;
+    gap: 14px;
+  }
+
+  .shot-card {
+    flex: 0 0 clamp(210px, 68vw, 256px);
+    scroll-snap-align: center;
+  }
+
+  .carousel-arrow {
+    width: 30px;
+    height: 30px;
+    opacity: 0.92;
+  }
+
+  .ranks-grid {
+    gap: 8px;
+  }
+
+  .rank-showcase-item {
+    padding: 10px 6px;
+  }
+
+  .rank-inspector-banner {
+    flex-direction: column;
+    text-align: center;
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .rank-inspector-top {
+    justify-content: center;
+  }
+
+  /* ── قسم الإصدارات (#releases) ── */
+  .latest-release-card {
+    padding: 18px 14px;
+    border-radius: 22px;
+  }
+
+  .latest-release-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .latest-downloads-pill {
+    text-align: center;
+    width: 100%;
+  }
+
+  .latest-meta-row {
+    gap: 8px 12px;
+    font-size: 0.8rem;
+  }
+
+  .apk-trust-pill-row {
+    gap: 6px;
+  }
+
+  .apk-trust-pill {
+    font-size: 0.74rem;
+    padding: 5px 10px;
+  }
+
+  .latest-actions-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .latest-actions-row .btn {
+    width: 100%;
+    min-height: 46px;
+  }
+
+  .install-guide-card {
+    padding: 18px 14px;
+    border-radius: 20px;
+  }
+
+  .install-guide-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .install-steps-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .timeline-summary {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .timeline-summary-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .timeline-footer-links {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* ── بطاقة المشاركة / صدقة جارية (#share) ── */
+  .share-jariyah-card {
+    padding: 22px 16px;
+    gap: 18px;
+    border-radius: 22px;
+  }
+
+  .share-actions-dock {
+    width: 100%;
+  }
+
+  .share-icon-row {
+    justify-content: center;
+  }
+
+  .share-copy-full {
+    width: 100%;
+    min-height: 46px;
+  }
+
+  /* ── نموذج التواصل والتذاكر (#contact) ولوحة المطوّر (admin.html) ── */
+  .contact-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .contact-form-card {
+    padding: 18px 14px;
+    border-radius: 20px;
+  }
+
+  .support-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .support-tab-btn {
+    justify-content: center;
+    text-align: center;
+    padding: 8px 8px;
+    font-size: 0.78rem;
+  }
+
+  .form-row-2 {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .contact-method-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .contact-method-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .contact-method-btn {
+    justify-content: center;
+    min-height: 38px;
+  }
+
+  .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .form-actions .btn {
+    width: 100%;
+    min-height: 46px;
+  }
+
+  .ticket-lookup-row {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ticket-lookup-row .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .ticket-head,
+  .ticket-actions-bar,
+  .ticket-manage-actions,
+  .admin-toolbar,
+  .admin-reply-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .admin-filters {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .admin-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  /* ── النوافذ المنبثقة (البحث السريع & Lightbox) ── */
+  .quick-search-dialog {
+    width: calc(100vw - 20px);
+    max-height: 86dvh;
+    margin-top: 20px;
+    border-radius: 20px;
+  }
+
+  .lightbox-dialog {
+    width: calc(100vw - 16px);
+    max-height: 92dvh;
+    padding: 12px;
+    border-radius: 20px;
+  }
+
+  .lightbox-nav-btn {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+  }
+
+  /* ── سياسة الخصوصية والتذييل ── */
+  .privacy-card {
+    padding: 20px 16px;
+    border-radius: 20px;
+  }
+
+  .site-footer {
+    padding: 40px 0 24px;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    text-align: center;
+    gap: 8px;
+    padding-bottom: 78px;
+  }
+
+  /* ── تنبيه الرد العائم ── */
+  .web-reply-toast {
+    inset-inline: 12px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    max-width: none;
+  }
+
+  /* ── شريط التحميل السريع السفلي (للهاتف فقط) ── */
+  .mobile-sticky-cta {
+    position: fixed;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    inset-inline: 12px;
+    z-index: 150;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px 9px 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1.4px solid var(--primary-border);
+    box-shadow: var(--shadow-md), 0 8px 26px rgba(212, 175, 55, 0.24);
+    transform: translateY(120%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+  }
+
+  .mobile-sticky-cta.visible {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .mobile-sticky-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding-inline-start: 6px;
+  }
+
+  .mobile-sticky-info strong {
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .mobile-sticky-info span {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  .mobile-sticky-cta .btn {
+    flex-shrink: 0;
+    min-height: 38px;
+    padding: 8px 16px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  .back-to-top-btn {
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    inset-inline-end: 14px;
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* ── الشاشات شديدة الصغر (<= 380px مثل 320px و 360px) ── */
+@media (max-width: 380px) {
+  .site-header .container.nav-inner {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+
+  .site-header .brand-link {
+    gap: 5px;
+  }
+
+  .site-header .brand-logo {
+    width: 32px;
+    height: 32px;
+  }
+
+  .site-header .brand-title {
+    font-size: 1.06rem;
+  }
+
+  .site-header .nav-actions {
+    gap: 3px;
+  }
+
+  .lang-toggle-btn {
+    height: 28px;
+    min-width: 30px;
+    padding: 0 5px;
+    font-size: 0.66rem;
+  }
+
+  .site-header .nav-search-btn {
+    width: 28px;
+    height: 28px;
+  }
+
+  .site-header .theme-switcher {
+    gap: 1px;
+    padding: 2px;
+  }
+
+  .site-header .theme-btn {
+    width: 20px;
+    height: 20px;
+  }
+
+  .site-header .theme-btn .swatch {
+    width: 12px;
+    height: 12px;
+  }
+
+  .site-header .mobile-menu-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .hero-pill {
+    flex-wrap: wrap;
+    white-space: normal;
+    text-align: center;
+    justify-content: center;
+    font-size: 0.68rem;
+  }
+
+  .shot-card {
+    flex: 0 0 clamp(190px, 76vw, 232px);
+  }
+}

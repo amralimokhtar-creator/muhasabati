@@ -714,6 +714,14 @@
       navBtn.setAttribute('target', '_blank');
       navBtn.setAttribute('rel', 'noopener');
     }
+    const mobileStickyBtn = document.getElementById('mobileStickyDownloadBtn');
+    const mobileStickyVer = document.getElementById('mobileStickyVersion');
+    if (mobileStickyBtn) {
+      mobileStickyBtn.href = apk.url;
+    }
+    if (mobileStickyVer) {
+      mobileStickyVer.textContent = tag;
+    }
     if (qrImg && qrImg.tagName === 'IMG' && !qrImg.getAttribute('src')) {
       qrImg.src = 'assets/qr-download.svg';
     }

@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const navLinks = document.getElementById('navLinks');
   const progressBar = document.getElementById('scrollProgressBar');
   const backToTopBtn = document.getElementById('backToTopBtn');
+  const mobileStickyCta = document.getElementById('mobileStickyCta');
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ── 1. شريط تقدّم القراءة + ظل الهيدر + زر العودة للأعلى (دون Forced Layout Reflow أثناء التمرير) ──
@@ -32,6 +33,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (backToTopBtn) {
       backToTopBtn.classList.toggle('visible', scrollY > 420);
+    }
+
+    if (mobileStickyCta) {
+      const showMobileCta = window.innerWidth <= 768 && scrollY > 460;
+      mobileStickyCta.classList.toggle('visible', showMobileCta);
+      mobileStickyCta.setAttribute('aria-hidden', String(!showMobileCta));
     }
   };
   window.addEventListener('scroll', onScroll, { passive: true });
