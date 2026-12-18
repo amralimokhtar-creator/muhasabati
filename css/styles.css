@@ -4593,10 +4593,64 @@ button {
 
 @media (max-width: 600px) {
   .lang-toggle-btn {
-    height: 34px;
-    min-width: 38px;
-    padding: 0 8px;
-    font-size: 0.72rem;
+    height: 30px;
+    min-width: 34px;
+    padding: 0 7px;
+    font-size: 0.7rem;
+  }
+
+  .site-header .container.nav-inner {
+    padding-inline: 12px;
+    gap: 6px;
+  }
+
+  .site-header .brand-link {
+    gap: 6px;
+  }
+
+  .site-header .brand-logo {
+    width: 36px;
+    height: 36px;
+  }
+
+  .site-header .brand-tagline {
+    display: none;
+  }
+
+  .site-header .nav-actions {
+    gap: 4px;
+  }
+
+  .site-header .nav-search-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .site-header .theme-switcher {
+    gap: 2px;
+    padding: 2px 3px;
+  }
+
+  .site-header .theme-btn {
+    width: 22px;
+    height: 22px;
+  }
+
+  .site-header .mobile-menu-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .hero-pill {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    font-size: 0.7rem;
+    padding: 6px 11px;
+    gap: 6px;
+  }
+
+  .hero-pill .dot {
+    flex-shrink: 0;
   }
 }
 
