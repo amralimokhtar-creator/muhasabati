@@ -4150,8 +4150,14 @@ button {
 /* ── 10. التجاوب الكامل (Tablet & Mobile) ── */
 @media (max-width: 1024px) {
   .hero-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     text-align: center;
+  }
+
+  .hero-copy,
+  .hero-visual {
+    min-width: 0;
+    max-width: 100%;
   }
 
   .hero-title-islamic {
@@ -4323,6 +4329,32 @@ button {
 
   .hero-section {
     padding: 36px 0 28px;
+  }
+
+  .hero-pill {
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+    font-size: 0.76rem;
+    padding: 6px 12px;
+  }
+
+  .btn,
+  .btn-lg {
+    white-space: normal;
+    text-align: center;
+    max-width: 100%;
+  }
+
+  .btn-lg {
+    padding: 12px 18px;
+    font-size: 0.9rem;
+  }
+
+  .hero-cta-row {
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .hero-live-cards {
