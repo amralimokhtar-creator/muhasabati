@@ -705,7 +705,7 @@
       navBtn.setAttribute('target', '_blank');
       navBtn.setAttribute('rel', 'noopener');
     }
-    if (qrImg && !qrImg.getAttribute('src')) {
+    if (qrImg && qrImg.tagName === 'IMG' && !qrImg.getAttribute('src')) {
       qrImg.src = 'assets/qr-download.svg';
     }
 
