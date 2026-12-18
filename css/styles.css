@@ -160,7 +160,7 @@ body {
   background-color: var(--bg);
   color: var(--text-primary);
   line-height: 1.7;
-  overflow-x: hidden;
+  overflow-x: clip;
   transition: background-color 0.28s ease, color 0.28s ease;
   position: relative;
   min-height: 100vh;
@@ -218,7 +218,7 @@ html.is-hydrating .site-boot-loader {
   background-size: 168px 168px;
   opacity: var(--pattern-opacity);
   transition: opacity 0.28s ease;
-  animation: patternBreathe 14s ease-in-out infinite;
+  contain: strict;
 }
 
 /* شريط تقدّم القراءة الذهبي أعلى الموقع */
@@ -319,8 +319,8 @@ button {
   top: 0;
   z-index: 100;
   background: var(--surface-glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
   transition: background 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
 }
@@ -585,7 +585,6 @@ button {
   background: radial-gradient(ellipse at center, rgba(212, 175, 55, 0.22) 0%, rgba(212, 175, 55, 0) 70%);
   pointer-events: none;
   z-index: -1;
-  animation: glowPulse 8s ease-in-out infinite;
 }
 
 .hero-copy > * {
@@ -649,7 +648,6 @@ button {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 4px 18px rgba(212, 175, 55, 0.22));
   animation: goldShimmer 6.5s linear infinite;
 }
 
@@ -4120,14 +4118,13 @@ button {
 }
 
 .reveal {
-  opacity: 0;
-  transform: translateY(22px);
-  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+  opacity: 1;
+  transform: none;
 }
 
 .reveal.visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4194,7 +4191,13 @@ button {
   }
 
   .features-workspace {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .feature-sidebar,
+  .feature-pillar-panel {
+    min-width: 0;
+    max-width: 100%;
   }
 
   .feature-sidebar {
@@ -4203,6 +4206,7 @@ button {
     z-index: 35;
     padding: 10px 12px;
     border-radius: 18px;
+    overflow: hidden;
   }
 
   .feature-sidebar-head {
@@ -4267,6 +4271,54 @@ button {
 }
 
 @media (max-width: 600px) {
+  .site-header .nav-inner {
+    min-height: 70px;
+    gap: 6px;
+  }
+
+  .brand-link {
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .brand-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+  }
+
+  .brand-title {
+    font-size: 1.24rem;
+  }
+
+  .brand-tagline {
+    font-size: 0.62rem;
+  }
+
+  .nav-actions {
+    gap: 6px;
+  }
+
+  .nav-search-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .theme-switcher {
+    gap: 2px;
+    padding: 3px;
+  }
+
+  .theme-btn {
+    width: 24px;
+    height: 24px;
+  }
+
+  .mobile-menu-btn {
+    width: 36px;
+    height: 36px;
+  }
+
   .hero-section {
     padding: 36px 0 28px;
   }

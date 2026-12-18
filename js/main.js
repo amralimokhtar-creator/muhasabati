@@ -10,14 +10,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const backToTopBtn = document.getElementById('backToTopBtn');
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // ── 1. شريط تقدّم القراءة + ظل الهيدر + زر العودة للأعلى ──
+  // ── 1. شريط تقدّم القراءة + ظل الهيدر + زر العودة للأعلى (دون Forced Layout Reflow أثناء التمرير) ──
+  let cachedDocHeight = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const refreshScrollBounds = () => {
+    cachedDocHeight = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  };
+  window.addEventListener('resize', refreshScrollBounds, { passive: true });
+  window.addEventListener('load', refreshScrollBounds, { once: true });
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(refreshScrollBounds).observe(document.body);
+  }
+
   const onScroll = () => {
     const scrollY = window.scrollY || window.pageYOffset || 0;
     if (header) header.classList.toggle('scrolled', scrollY > 12);
 
     if (progressBar) {
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = docHeight > 0 ? Math.min(1, Math.max(0, scrollY / docHeight)) : 0;
+      const pct = cachedDocHeight > 0 ? Math.min(1, Math.max(0, scrollY / cachedDocHeight)) : 0;
       progressBar.style.transform = `scaleX(${pct})`;
     }
 

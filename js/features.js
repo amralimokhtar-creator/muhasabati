@@ -752,18 +752,18 @@
       }
       imgEl.src = candidates[idx++];
     };
-    if (filePath && imgEl.getAttribute('src') === filePath) {
-      idx = 1;
-      if (imgEl.complete && imgEl.naturalWidth > 0) {
-        if (onSuccess) onSuccess(imgEl.src);
-        return;
-      }
-    }
     imgEl.onload = () => {
       if (onSuccess) onSuccess(imgEl.src);
     };
     imgEl.onerror = tryNext;
-    if (!imgEl.getAttribute('src')) tryNext();
+    if (filePath && imgEl.getAttribute('src') === filePath) {
+      idx = 1;
+      if (imgEl.complete && imgEl.naturalWidth > 0) {
+        if (onSuccess) onSuccess(imgEl.src);
+      }
+      return;
+    }
+    tryNext();
   }
 
   function renderScreenshotCard(shot, flatIdx, cardIdx) {
@@ -1148,6 +1148,7 @@
 
     if (imgEl && placeholderEl) {
       imgEl.style.display = 'none';
+      imgEl.removeAttribute('src');
       placeholderEl.style.display = 'none';
       imgEl.alt = item.title;
       attachScreenshotLoader(
@@ -1304,12 +1305,12 @@
     if (!queue.length) return;
 
     const pumpBatch = () => {
-      const batch = queue.splice(0, 4);
+      const batch = queue.splice(0, 2);
       if (!batch.length) return;
       let pending = batch.length;
       const next = () => {
         pending--;
-        if (pending <= 0 && queue.length) setTimeout(pumpBatch, 120);
+        if (pending <= 0 && queue.length) setTimeout(pumpBatch, 180);
       };
       batch.forEach((src) => {
         const im = new Image();
@@ -1320,7 +1321,14 @@
       });
     };
 
-    setTimeout(pumpBatch, 250);
+    const startWarmup = () => {
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(() => pumpBatch(), { timeout: 1800 });
+      } else {
+        setTimeout(pumpBatch, 1000);
+      }
+    };
+    setTimeout(startWarmup, 600);
   }
 
   document.addEventListener('DOMContentLoaded', mountFeaturesEncyclopedia);

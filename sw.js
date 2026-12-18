@@ -1,5 +1,5 @@
 /* Service Worker لموقع مُحَاسَبَتِي الرسمي — تخزين ذكي للواجهة والأصول للفتح السريع والأوفلاين */
-const CACHE_NAME = 'muhasabati-web-v1.4.4-pwa4';
+const CACHE_NAME = 'muhasabati-web-v1.4.4-pwa5';
 const STATIC_ASSETS = [
   './',
   './index.html',
