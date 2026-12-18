@@ -4,10 +4,10 @@
  */
 (function () {
   const REPO = 'amralimokhtar-creator/Muhasabati-Releases';
-  const API_URL = `https://api.github.com/repos/${REPO}/releases?per_page=50`;
+  const API_BASE = `https://api.github.com/repos/${REPO}/releases?per_page=100`;
   const UPDATE_JSON_URL = `https://raw.githubusercontent.com/${REPO}/main/update.json`;
-  const CACHE_KEY = 'muhasabati_releases_cache_v2';
-  const CACHE_TTL_MS = 10 * 60 * 1000; // 10 دقائق
+  const CACHE_KEY = 'muhasabati_releases_cache_v3';
+  const CACHE_TTL_MS = 5 * 60 * 1000; // 5 دقائق
 
   // سجل الملاحظات الفعلية المكتوبة لكل إصدار في update.json (لأن وصف GitHub Releases قد يكون فارغاً)
   const HISTORICAL_RELEASE_NOTES = {
@@ -542,11 +542,11 @@
       const progress = Math.min(1, (now - startTime) / duration);
       const eased = 1 - Math.pow(1 - progress, 3);
       const current = Math.round(finalValue * eased);
-      el.textContent = `${formatArabicNumber(current)}+`;
+      el.textContent = formatArabicNumber(current);
       if (progress < 1) {
         requestAnimationFrame(frame);
       } else {
-        el.textContent = `${formatArabicNumber(finalValue)}+`;
+        el.textContent = formatArabicNumber(finalValue);
       }
     }
     requestAnimationFrame(frame);
@@ -610,6 +610,19 @@
     }
   }
 
+  async function fetchAllReleasesPages() {
+    const all = [];
+    for (let page = 1; page <= 10; page++) {
+      const batch = await fetchWithTimeout(`${API_BASE}&page=${page}`, 7500, {
+        Accept: 'application/vnd.github+json'
+      });
+      if (!Array.isArray(batch) || batch.length === 0) break;
+      all.push(...batch);
+      if (batch.length < 100) break;
+    }
+    return all;
+  }
+
   async function loadReleasesData() {
     // 1. محاولة قراءة الكاش الحديث
     try {
@@ -622,17 +635,17 @@
       }
     } catch (_) {}
 
-    // 2. الجلب المباشر من GitHub Releases API + update.json معاً لتحديث لحظي وشامل لملاحظات الإصدار
+    // 2. الجلب المباشر لجميع صفحات GitHub Releases API + update.json معاً لتحديث لحظي وشامل لإجمالي التحميلات وملاحظات الإصدار
     try {
       const [releasesRes, updateRes] = await Promise.allSettled([
-        fetchWithTimeout(API_URL, 7500, { Accept: 'application/vnd.github+json' }),
+        fetchAllReleasesPages(),
         fetchWithTimeout(UPDATE_JSON_URL, 5500)
       ]);
 
       const raw = releasesRes.status === 'fulfilled' ? releasesRes.value : null;
       const liveUpdateJson = updateRes.status === 'fulfilled' ? updateRes.value : null;
 
-      if (raw) {
+      if (raw && raw.length > 0) {
         const normalized = normalizeGitHubPayload(raw, liveUpdateJson);
         if (normalized.releases.length > 0) {
           try {
@@ -807,7 +820,7 @@
           </div>
           <div class="latest-downloads-pill">
             <span class="dl-pill-label">إجمالي تحميلات التطبيق</span>
-            <strong class="dl-pill-value">${totalDownloads > 0 ? `${formatArabicNumber(totalDownloads)}+` : 'متصل تلقائياً'}</strong>
+            <strong class="dl-pill-value">${totalDownloads > 0 ? formatArabicNumber(totalDownloads) : 'متصل تلقائياً'}</strong>
           </div>
         </div>
 

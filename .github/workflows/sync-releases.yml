@@ -25,7 +25,7 @@ jobs:
           node -e '
             const fs = require("fs");
             const repo = "amralimokhtar-creator/Muhasabati-Releases";
-            const url = `https://api.github.com/repos/${repo}/releases?per_page=50`;
+            const apiBase = `https://api.github.com/repos/${repo}/releases?per_page=100`;
             const updateUrl = `https://raw.githubusercontent.com/${repo}/main/update.json`;
             const headers = {
               "Accept": "application/vnd.github+json",
@@ -43,11 +43,21 @@ jobs:
               }
             } catch (_) {}
 
-            Promise.all([
-              fetch(url, { headers }).then((res) => {
+            async function fetchAllReleases() {
+              const all = [];
+              for (let page = 1; page <= 10; page++) {
+                const res = await fetch(`${apiBase}&page=${page}`, { headers });
                 if (!res.ok) throw new Error(`GitHub API error: ${res.status}`);
-                return res.json();
-              }),
+                const batch = await res.json();
+                if (!Array.isArray(batch) || batch.length === 0) break;
+                all.push(...batch);
+                if (batch.length < 100) break;
+              }
+              return all;
+            }
+
+            Promise.all([
+              fetchAllReleases(),
               fetch(updateUrl).then((res) => (res.ok ? res.json() : null)).catch(() => null)
             ])
               .then(([raw, liveUpdate]) => {
