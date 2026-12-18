@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (mobileStickyCta) {
-      const showMobileCta = window.innerWidth <= 768 && scrollY > 460;
+      const showMobileCta = window.innerWidth <= 768 && scrollY > 560;
       mobileStickyCta.classList.toggle('visible', showMobileCta);
       mobileStickyCta.setAttribute('aria-hidden', String(!showMobileCta));
     }

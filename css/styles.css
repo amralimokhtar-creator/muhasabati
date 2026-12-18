@@ -2493,20 +2493,47 @@ button {
   position: relative;
   border-radius: 18px;
   overflow: hidden;
-  background: var(--bg);
+  background: var(--bg-elevated);
   aspect-ratio: 9 / 19.5;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
+.shot-screen-area:not(.has-real-image):not(.is-error)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    var(--bg-elevated) 22%,
+    rgba(212, 175, 55, 0.16) 48%,
+    var(--bg-elevated) 74%
+  );
+  background-size: 220% 100%;
+  animation: shotShimmer 1.35s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes shotShimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
 .shot-img {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: top center;
   cursor: zoom-in;
   display: block;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.shot-screen-area.has-real-image .shot-img {
   opacity: 1;
 }
 
@@ -4767,11 +4794,11 @@ html[lang="en"] .verse-arabic-script {
   }
 
   .section {
-    padding: 48px 0;
+    padding: 38px 0;
   }
 
   .section-header {
-    margin-bottom: 26px;
+    margin-bottom: 20px;
   }
 
   .section-title {
@@ -4828,17 +4855,30 @@ html[lang="en"] .verse-arabic-script {
 
   /* ── Hero للهاتف: إخفاء بطاقة QR غير المفيدة على شاشة الهاتف وضبط الهاتف ── */
   .hero-section {
-    padding: 28px 0 24px;
+    padding: 18px 0 22px;
   }
 
   .hero-grid {
-    gap: 28px;
+    gap: 20px;
+  }
+
+  .hero-title-brand {
+    font-size: clamp(2.6rem, 12vw, 3.4rem);
+  }
+
+  .hero-subtitle {
+    font-size: clamp(1.18rem, 5vw, 1.45rem);
+  }
+
+  .hero-athar-box {
+    padding: 10px 14px;
+    margin-bottom: 12px;
   }
 
   .hero-desc {
-    font-size: 0.92rem;
-    line-height: 1.68;
-    margin-bottom: 18px;
+    font-size: 0.86rem;
+    line-height: 1.62;
+    margin-bottom: 14px;
   }
 
   .hero-meta-strip {
@@ -4863,13 +4903,13 @@ html[lang="en"] .verse-arabic-script {
   }
 
   .phone-stage {
-    width: min(272px, 78vw);
-    padding: 8px;
-    border-radius: 34px;
+    width: min(230px, 64vw);
+    padding: 7px;
+    border-radius: 30px;
   }
 
   .phone-screen {
-    border-radius: 26px;
+    border-radius: 23px;
   }
 
   .theme-preview-bar {
@@ -4889,7 +4929,7 @@ html[lang="en"] .verse-arabic-script {
   }
 
   .verse-motivation-card {
-    padding: 20px 16px;
+    padding: 16px 14px;
     border-radius: 20px;
   }
 
@@ -4921,35 +4961,44 @@ html[lang="en"] .verse-arabic-script {
     border-radius: 20px;
   }
 
-  /* ── موسوعة المميزات الـ ١١ (#features) ── */
+  /* ── موسوعة المميزات الـ ١٢ (#features) ── */
   .feature-sidebar {
-    top: 70px;
+    position: static;
+    top: auto;
     padding: 8px 10px;
+    margin-bottom: 10px;
     border-radius: 16px;
   }
 
   .feature-tabs-bar {
     -webkit-overflow-scrolling: touch;
     scroll-snap-type: x proximity;
+    padding-inline: 2px;
     gap: 6px;
   }
 
   .feature-tab-btn {
     scroll-snap-align: start;
-    padding: 8px 12px;
-    font-size: 0.8rem;
-    min-height: 40px;
+    padding: 7px 11px;
+    font-size: 0.78rem;
+    min-height: 38px;
   }
 
   .feature-pillar-panel {
-    padding: 16px 12px;
+    padding: 14px 12px;
     border-radius: 20px;
   }
 
+  .pillar-panel-header {
+    gap: 6px;
+    padding-bottom: 12px;
+  }
+
   .pillar-header-top-row {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
 
   .pillar-badge-group {
@@ -4957,27 +5006,17 @@ html[lang="en"] .verse-arabic-script {
   }
 
   .pillar-panel-nav {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    width: 100%;
-  }
-
-  .pillar-panel-nav .btn {
-    width: 100%;
-    min-height: 40px;
-    padding: 8px 10px;
-    font-size: 0.8rem;
+    display: none;
   }
 
   .pillar-panel-title {
-    font-size: 1.24rem;
+    font-size: 1.1rem;
     line-height: 1.38;
   }
 
   .pillar-panel-subtitle {
-    font-size: 0.86rem;
-    line-height: 1.6;
+    font-size: 0.82rem;
+    line-height: 1.55;
   }
 
   .pillar-subtabs-bar {
@@ -4988,38 +5027,84 @@ html[lang="en"] .verse-arabic-script {
   .pillar-subtab-btn {
     flex: 1;
     justify-content: center;
-    min-height: 42px;
-    padding: 8px 10px;
-    font-size: 0.8rem;
+    min-height: 40px;
+    padding: 7px 10px;
+    font-size: 0.78rem;
   }
 
   .pillar-shots-head {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .pillar-shots-title {
+    font-size: 0.82rem;
   }
 
   .pillar-shots-meta {
-    width: 100%;
-    justify-content: space-between;
+    width: auto;
+    justify-content: flex-end;
+  }
+
+  .pillar-shots-hint {
+    display: none;
   }
 
   .shots-carousel-track {
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
-    padding: 8px 14px 12px;
-    gap: 14px;
+    padding: 6px 12px 10px;
+    scroll-padding-inline: 12px;
+    gap: 12px;
+  }
+
+  .shots-carousel-track.few-shots > .shot-card:first-child {
+    margin-inline-start: 0;
+  }
+
+  .shots-carousel-track.few-shots > .shot-card:last-child {
+    margin-inline-end: 0;
+  }
+
+  .shots-carousel-track.has-edge-fade {
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
   .shot-card {
-    flex: 0 0 clamp(210px, 68vw, 256px);
+    flex: 0 0 clamp(178px, 56vw, 212px);
     scroll-snap-align: center;
+    transform: none;
+    opacity: 1;
+  }
+
+  .shot-card.is-spotlight,
+  .shot-card:hover {
+    transform: none;
+  }
+
+  .shot-caption strong {
+    font-size: 0.82rem;
+    line-height: 1.35;
+  }
+
+  .shot-caption span {
+    font-size: 0.74rem;
+    line-height: 1.45;
   }
 
   .carousel-arrow {
-    width: 30px;
-    height: 30px;
+    top: 38%;
+    width: 32px;
+    height: 32px;
     opacity: 0.92;
+  }
+
+  .detail-feature-card {
+    padding: 14px;
+    border-radius: 16px;
   }
 
   .ranks-grid {
@@ -5282,7 +5367,7 @@ html[lang="en"] .verse-arabic-script {
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 9px 12px 9px 10px;
+    padding: 7px 10px;
     border-radius: 999px;
     background: var(--surface);
     border: 1.4px solid var(--primary-border);
@@ -5404,6 +5489,6 @@ html[lang="en"] .verse-arabic-script {
   }
 
   .shot-card {
-    flex: 0 0 clamp(190px, 76vw, 232px);
+    flex: 0 0 clamp(166px, 60vw, 194px);
   }
 }

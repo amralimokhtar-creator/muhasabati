@@ -894,6 +894,7 @@
               alt="${escapeHtml(shot.title)}"
               class="shot-img"
               loading="eager"
+              fetchpriority="${cardIdx < 2 ? 'high' : 'auto'}"
               decoding="async"
             >
             <div class="shot-placeholder">
@@ -1267,12 +1268,26 @@
     }
   }
 
+  let activePrefetchFn = null;
+  let adjacentWarmupTimer = 0;
+
+  function scheduleAdjacentPillarPrefetch(idx, delayMs = 350) {
+    if (!activePrefetchFn) return;
+    if (adjacentWarmupTimer) clearTimeout(adjacentWarmupTimer);
+    adjacentWarmupTimer = setTimeout(() => {
+      adjacentWarmupTimer = 0;
+      const nextIdx = (idx + 1) % PILLARS.length;
+      activePrefetchFn(nextIdx);
+    }, delayMs);
+  }
+
   function selectPillar(index, scrollPanelIntoView = false, forcedSubTab = null) {
     activePillarIndex = Math.max(0, Math.min(PILLARS.length - 1, index));
     if (forcedSubTab === 'screens' || forcedSubTab === 'details') {
       activeSubTab = forcedSubTab;
     }
     renderActivePillar();
+    scheduleAdjacentPillarPrefetch(activePillarIndex, 350);
 
     const tabsBar = document.getElementById('featureTabsBar');
     const activeBtn = document.querySelector(`.feature-tab-btn[data-pillar-idx="${activePillarIndex}"]`);
@@ -1289,8 +1304,10 @@
       const panel = document.getElementById('featurePillarPanel');
       if (panel) {
         const rect = panel.getBoundingClientRect();
-        if (rect.top < 90 || rect.top > window.innerHeight * 0.65) {
-          const y = Math.max(0, window.scrollY + rect.top - 98);
+        const isMobile = window.innerWidth <= 768;
+        const offset = isMobile ? 78 : 98;
+        if (rect.top < (isMobile ? 70 : 90) || rect.top > window.innerHeight * 0.65) {
+          const y = Math.max(0, window.scrollY + rect.top - offset);
           window.scrollTo({ top: y, behavior: 'smooth' });
         }
       }
@@ -1458,6 +1475,7 @@
       });
     };
 
+    activePrefetchFn = prefetchPillarThumbs;
     container.querySelectorAll('.feature-tab-btn').forEach((btn) => {
       const pIdx = Number(btn.getAttribute('data-pillar-idx') || 0);
       btn.addEventListener('click', () => {
@@ -1465,6 +1483,8 @@
       });
       btn.addEventListener('mouseenter', () => prefetchPillarThumbs(pIdx), { passive: true });
       btn.addEventListener('focus', () => prefetchPillarThumbs(pIdx), { passive: true });
+      btn.addEventListener('pointerdown', () => prefetchPillarThumbs(pIdx), { passive: true });
+      btn.addEventListener('touchstart', () => prefetchPillarThumbs(pIdx), { passive: true });
     });
 
     renderActivePillar();
@@ -1500,37 +1520,8 @@
   });
 
   function scheduleRemainingScreenshotsWarmup() {
-    const queue = [];
-    const seen = new Set();
-    PILLARS.forEach((p) => {
-      (p.screenshots || []).forEach((s) => {
-        const thumb = getThumbPath(s.file);
-        if (thumb && !seen.has(thumb)) {
-          seen.add(thumb);
-          queue.push(thumb);
-        }
-      });
-    });
-    if (!queue.length) return;
-
-    const pumpBatch = () => {
-      const batch = queue.splice(0, 4);
-      if (!batch.length) return;
-      let pending = batch.length;
-      const next = () => {
-        pending--;
-        if (pending <= 0 && queue.length) setTimeout(pumpBatch, 60);
-      };
-      batch.forEach((src) => {
-        const im = new Image();
-        im.decoding = 'async';
-        im.onload = next;
-        im.onerror = next;
-        im.src = src;
-      });
-    };
-
-    setTimeout(pumpBatch, 300);
+    // تجنب استهلاك شبكة الهاتف بتحميل كل ٤٤ مصغرة دفعة واحدة؛ نُحمّل المحور التالي فقط بعد هدوء التحميل
+    scheduleAdjacentPillarPrefetch(activePillarIndex, 1800);
   }
 
   document.addEventListener('DOMContentLoaded', mountFeaturesEncyclopedia);
