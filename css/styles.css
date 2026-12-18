@@ -5266,14 +5266,16 @@ html[lang="en"] .verse-arabic-script {
   /* ── تنبيه الرد العائم ── */
   .web-reply-toast {
     inset-inline: 12px;
-    bottom: calc(76px + env(safe-area-inset-bottom));
+    bottom: 76px;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
     max-width: none;
   }
 
   /* ── شريط التحميل السريع السفلي (للهاتف فقط) ── */
   .mobile-sticky-cta {
     position: fixed;
-    bottom: calc(12px + env(safe-area-inset-bottom));
+    bottom: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     inset-inline: 12px;
     z-index: 150;
     display: flex;
@@ -5329,7 +5331,8 @@ html[lang="en"] .verse-arabic-script {
   }
 
   .back-to-top-btn {
-    bottom: calc(76px + env(safe-area-inset-bottom));
+    bottom: 76px;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
     inset-inline-end: 14px;
     width: 40px;
     height: 40px;
