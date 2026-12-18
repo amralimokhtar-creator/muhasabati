@@ -4564,3 +4564,133 @@ button {
     text-align: center;
   }
 }
+
+/* ══ دعم ثنائية اللغة (العربية الافتراضية RTL ⇄ الإنجليزية LTR) ══ */
+.lang-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  min-width: 44px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease, transform 0.18s ease;
+}
+
+.lang-toggle-btn:hover {
+  border-color: var(--primary-border);
+  color: var(--primary-deep);
+  background: var(--primary-soft);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 600px) {
+  .lang-toggle-btn {
+    height: 34px;
+    min-width: 38px;
+    padding: 0 8px;
+    font-size: 0.72rem;
+  }
+}
+
+/* ترجمة معاني الآيات القرآنية وأثر عمر (تظهر فقط في الوضع الإنجليزي مع بقاء النص العربي الأصلي) */
+.hero-athar-translation,
+.verse-translation-en {
+  display: none;
+  font-family: 'Alexandria', system-ui, sans-serif;
+  font-size: 0.84rem;
+  font-style: italic;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  direction: ltr;
+  text-align: start;
+}
+
+.verse-translation-en {
+  text-align: center;
+  margin-top: 8px;
+  margin-bottom: 14px;
+  padding-inline: 8px;
+}
+
+.hero-athar-translation {
+  margin-top: 2px;
+}
+
+html[lang="en"] .hero-athar-translation,
+html[lang="en"] .verse-translation-en {
+  display: block;
+}
+
+html[lang="en"] .hero-athar-quote,
+html[lang="en"] .verse-arabic-script {
+  direction: rtl;
+  unicode-bidi: isolate;
+}
+
+/* تكيّفات الاتجاه من اليسار لليمين (LTR) */
+[dir="ltr"] .scroll-progress-bar {
+  transform-origin: left center;
+}
+
+[dir="ltr"] .hero-athar-callout {
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.09) 0%, transparent 100%);
+}
+
+[dir="ltr"] .brand-title {
+  line-height: 1.1;
+}
+
+[dir="ltr"] .hero-title-brand {
+  direction: rtl;
+  unicode-bidi: isolate;
+  align-self: flex-start;
+}
+
+@media (max-width: 1024px) {
+  [dir="ltr"] .hero-title-brand {
+    align-self: center;
+  }
+  [dir="ltr"] .hero-athar-translation {
+    text-align: center;
+  }
+}
+
+[dir="ltr"] .carousel-arrow svg {
+  transform: scaleX(-1);
+}
+
+[dir="ltr"] .lightbox-nav-btn {
+  transform: scaleX(-1);
+}
+
+[dir="ltr"] .lightbox-nav-btn:hover {
+  transform: scaleX(-1);
+}
+
+[dir="ltr"] .btn-primary::after {
+  transform: skewX(20deg);
+}
+
+[dir="ltr"] .nav-links a {
+  font-size: 0.84rem;
+}
+
+[dir="ltr"] .privacy-card,
+[dir="ltr"] .faq-answer,
+[dir="ltr"] .detail-feature-card p {
+  text-align: start;
+}
+
+[dir="ltr"] .changelog-content {
+  direction: rtl;
+  text-align: right;
+  unicode-bidi: isolate;
+}

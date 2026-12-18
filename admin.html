@@ -8,8 +8,10 @@
   <title>لوحة المطوّر السرية للرد على التذاكر — مُحَاسَبَتِي</title>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/alexandria.woff2" crossorigin>
   <link rel="icon" type="image/png" href="assets/logo.png">
-  <link rel="stylesheet" href="css/styles.min.css?v=12">
-  <script src="js/theme.js?v=12"></script>
+  <script>(function(){try{var p=new URLSearchParams(location.search).get('lang');var l=(p==='en'||p==='ar')?p:(localStorage.getItem('muhasabati_web_lang')||'ar');if(p==='en'||p==='ar')localStorage.setItem('muhasabati_web_lang',p);document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';if(l==='en'){var s=document.createElement('script');s.src='js/i18n-en.min.js?v=18';s.defer=true;s.setAttribute('data-i18n-en-loader','1');document.head.appendChild(s);}}catch(_){}})();</script>
+  <link rel="stylesheet" href="css/styles.min.css?v=18">
+  <script src="js/i18n.js?v=18"></script>
+  <script src="js/theme.js?v=18"></script>
 </head>
 
 <body>
@@ -18,26 +20,24 @@
   <div class="page-shell">
     <header class="site-header">
       <div class="container nav-inner">
-        <a href="index.html" class="brand-link">
+        <a href="index.html" class="brand-link" data-i18n-aria="brand.aria" aria-label="محاسبتي — الصفحة الرئيسية">
           <img src="assets/logo.webp" alt="شعار تطبيق محاسبتي" class="brand-logo" width="44" height="44" decoding="async">
           <div class="brand-text-wrap">
             <span class="brand-title">مُحَاسَبَتِي</span>
-            <span class="brand-tagline">لوحة المطوّر السرية</span>
+            <span class="brand-tagline" data-i18n="brand.admin_tagline">لوحة المطوّر السرية</span>
           </div>
         </a>
 
         <div class="nav-actions">
-          <div class="theme-switcher" role="group" aria-label="اختيار سمة الموقع">
-            <button type="button" class="theme-btn" data-set-theme="eye-comfort"
-              aria-label="سمة راحة العين"><span class="swatch"></span></button>
-            <button type="button" class="theme-btn active" data-set-theme="light" aria-label="السمة الفاتحة"><span
-                class="swatch"></span></button>
-            <button type="button" class="theme-btn" data-set-theme="dark" aria-label="السمة الداكنة"><span
-                class="swatch"></span></button>
-            <button type="button" class="theme-btn" data-set-theme="amoled" aria-label="سمة AMOLED"><span
-                class="swatch"></span></button>
+          <button type="button" class="lang-toggle-btn" id="langToggleBtn" aria-label="Switch language to English">EN</button>
+
+          <div class="theme-switcher" role="group" data-i18n-aria="nav.theme_group_aria" aria-label="اختيار سمة الموقع">
+            <button type="button" class="theme-btn" data-set-theme="eye-comfort" data-i18n-aria="nav.theme_eye" aria-label="سمة راحة العين"><span class="swatch"></span></button>
+            <button type="button" class="theme-btn active" data-set-theme="light" data-i18n-aria="nav.theme_light" aria-label="السمة الفاتحة"><span class="swatch"></span></button>
+            <button type="button" class="theme-btn" data-set-theme="dark" data-i18n-aria="nav.theme_dark" aria-label="السمة الداكنة"><span class="swatch"></span></button>
+            <button type="button" class="theme-btn" data-set-theme="amoled" data-i18n-aria="nav.theme_amoled" aria-label="سمة AMOLED"><span class="swatch"></span></button>
           </div>
-          <a href="index.html" class="btn btn-outline">العودة للموقع</a>
+          <a href="index.html" class="btn btn-outline" data-i18n="nav.back_site">العودة للموقع</a>
         </div>
       </div>
     </header>
@@ -45,38 +45,32 @@
     <main class="section">
       <div class="container admin-container">
         <div class="admin-auth-card" id="adminAuthCard">
-          <h1>بوابة الرد على رسائل المستخدمين</h1>
-          <p>أدخل كلمة المرور السرية (<code>ADMIN_SECRET</code>) الخاصة بـ Apps Script لعرض جميع تذاكر الموقع والتطبيق
-            والرد عليها مباشرة.</p>
+          <h1 data-i18n="admin.auth_title">بوابة الرد على رسائل المستخدمين</h1>
+          <p data-i18n-html="admin.auth_desc">أدخل كلمة المرور السرية (<code dir="ltr">ADMIN_SECRET</code>) الخاصة بـ Apps Script لعرض جميع تذاكر الموقع والتطبيق والرد عليها مباشرة.</p>
 
           <form id="adminLoginForm" class="contact-form">
             <div class="form-field">
-              <label for="adminSecretInput">كلمة المرور السرية *</label>
-              <input type="password" id="adminSecretInput" placeholder="أدخل ADMIN_SECRET..." required
-                autocomplete="current-password">
+              <label for="adminSecretInput" data-i18n="admin.secret_label">كلمة المرور السرية *</label>
+              <input type="password" id="adminSecretInput" data-i18n-placeholder="admin.secret_placeholder" placeholder="أدخل ADMIN_SECRET..." required autocomplete="current-password">
             </div>
             <div id="adminAuthStatus" class="form-status-box" style="display:none;"></div>
             <div class="form-actions">
-              <button type="submit" class="btn btn-primary" id="adminLoginBtn">دخول وتحميل التذاكر</button>
+              <button type="submit" class="btn btn-primary" id="adminLoginBtn" data-i18n="admin.login_btn">دخول وتحميل التذاكر</button>
             </div>
           </form>
         </div>
 
         <section id="adminDashboard" class="admin-dashboard" style="display:none;">
           <div class="admin-toolbar">
-            <div class="admin-filters" role="group" aria-label="تصفية التذاكر">
-              <button type="button" class="feature-tab-btn active" data-admin-filter="open">بانتظار الرد (<span
-                  id="countOpen">٠</span>)</button>
-              <button type="button" class="feature-tab-btn" data-admin-filter="replied">تم الرد (<span
-                  id="countReplied">٠</span>)</button>
-              <button type="button" class="feature-tab-btn" data-admin-filter="archived">الأرشيف (<span
-                  id="countArchived">٠</span>)</button>
-              <button type="button" class="feature-tab-btn" data-admin-filter="all">الكل (<span
-                  id="countAll">٠</span>)</button>
+            <div class="admin-filters" role="group" data-i18n-aria="admin.filter_aria" aria-label="تصفية التذاكر">
+              <button type="button" class="feature-tab-btn active" data-admin-filter="open" data-i18n-html="admin.filter_open_html">بانتظار الرد (<span id="countOpen">٠</span>)</button>
+              <button type="button" class="feature-tab-btn" data-admin-filter="replied" data-i18n-html="admin.filter_replied_html">تم الرد (<span id="countReplied">٠</span>)</button>
+              <button type="button" class="feature-tab-btn" data-admin-filter="archived" data-i18n-html="admin.filter_archived_html">الأرشيف (<span id="countArchived">٠</span>)</button>
+              <button type="button" class="feature-tab-btn" data-admin-filter="all" data-i18n-html="admin.filter_all_html">الكل (<span id="countAll">٠</span>)</button>
             </div>
             <div class="admin-actions">
-              <button type="button" class="btn btn-outline btn-sm" id="adminRefreshBtn">تحديث القائمة</button>
-              <button type="button" class="btn btn-outline btn-sm" id="adminLogoutBtn">تسجيل الخروج</button>
+              <button type="button" class="btn btn-outline btn-sm" id="adminRefreshBtn" data-i18n="admin.refresh_btn">تحديث القائمة</button>
+              <button type="button" class="btn btn-outline btn-sm" id="adminLogoutBtn" data-i18n="admin.logout_btn">تسجيل الخروج</button>
             </div>
           </div>
 
@@ -89,13 +83,25 @@
 
   <script>
     (function () {
-      // ضع نفس رابط Google Apps Script Web App من SETUP_SUPPORT.md
       const SUPPORT_API_URL = 'https://script.google.com/macros/s/AKfycbzLacmn5AefvNbrEVZvaL5YGFZBsp4PSHImoUf0wZl-TMYFkXkRUToIwTIIIE5Ujw9oEA/exec';
       const SESSION_KEY = 'muhasabati_admin_secret';
 
       let currentSecret = sessionStorage.getItem(SESSION_KEY) || '';
       let allTickets = [];
       let currentFilter = 'open';
+
+      const i18n = () => window.MuhasabatiI18n;
+      const t = (key, arFallback, vars) => (i18n() ? i18n().t(key, arFallback, vars) : arFallback);
+      const fmtNum = (val) => (i18n() ? i18n().formatNumber(val, { useGrouping: false }) : String(val).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]));
+      const formatDate = (iso) => {
+        if (!iso) return '';
+        if (i18n()) return i18n().formatDateTime(iso);
+        try {
+          return new Date(iso).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' });
+        } catch (_) {
+          return iso;
+        }
+      };
 
       function escapeHtml(str) {
         return String(str || '')
@@ -104,19 +110,6 @@
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;')
           .replace(/'/g, '&#39;');
-      }
-
-      function toArabicDigits(val) {
-        return String(val).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
-      }
-
-      function formatDate(iso) {
-        if (!iso) return '';
-        try {
-          return new Date(iso).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' });
-        } catch (_) {
-          return iso;
-        }
       }
 
       function showBox(elId, type, text) {
@@ -133,12 +126,18 @@
 
       async function fetchAdminTickets(secret) {
         if (!isApiConfigured()) {
-          throw new Error('لم يتم ربط رابط Google Apps Script في admin.html بعد. راجع support-backend/SETUP_SUPPORT.md.');
+          throw new Error(t('admin.err_unconfigured', 'لم يتم ربط رابط Google Apps Script في admin.html بعد. راجع support-backend/SETUP_SUPPORT.md.'));
         }
         const url = `${SUPPORT_API_URL}?action=admin_list&secret=${encodeURIComponent(secret)}`;
         const res = await fetch(url);
         const data = await res.json();
-        if (!data.ok) throw new Error(data.error === 'Unauthorized' ? 'كلمة المرور غير صحيحة.' : (data.error || 'تعذر التحميل'));
+        if (!data.ok) {
+          throw new Error(
+            data.error === 'Unauthorized'
+              ? t('admin.err_unauthorized', 'كلمة المرور غير صحيحة.')
+              : (data.error || t('admin.err_load', 'تعذّر التحميل.'))
+          );
+        }
         return Array.isArray(data.tickets) ? data.tickets : [];
       }
 
@@ -154,7 +153,7 @@
           })
         });
         const data = await res.json();
-        if (!data.ok) throw new Error(data.error || 'تعذر حفظ الرد');
+        if (!data.ok) throw new Error(data.error || t('admin.err_reply', 'تعذّر حفظ الرد.'));
         return data;
       }
 
@@ -170,7 +169,7 @@
           })
         });
         const data = await res.json();
-        if (!data.ok) throw new Error(data.error || 'تعذر تحديث الأرشيف');
+        if (!data.ok) throw new Error(data.error || t('admin.err_archive', 'تعذّر تحديث الأرشيف.'));
         return data;
       }
 
@@ -185,91 +184,105 @@
           })
         });
         const data = await res.json();
-        if (!data.ok) throw new Error(data.error || 'تعذر حذف التذكرة');
+        if (!data.ok) throw new Error(data.error || t('admin.err_delete', 'تعذّر حذف التذكرة.'));
         return data;
       }
 
       function renderAdminTickets() {
         const listEl = document.getElementById('adminTicketsList');
-        const openCount = allTickets.filter((t) => t.status === 'open').length;
-        const repliedCount = allTickets.filter((t) => t.status === 'replied').length;
-        const archivedCount = allTickets.filter((t) => t.status === 'archived').length;
-        const activeCount = allTickets.filter((t) => t.status !== 'archived').length;
+        const openCount = allTickets.filter((tItem) => tItem.status === 'open').length;
+        const repliedCount = allTickets.filter((tItem) => tItem.status === 'replied').length;
+        const archivedCount = allTickets.filter((tItem) => tItem.status === 'archived').length;
+        const activeCount = allTickets.filter((tItem) => tItem.status !== 'archived').length;
 
-        document.getElementById('countOpen').textContent = toArabicDigits(openCount);
-        document.getElementById('countReplied').textContent = toArabicDigits(repliedCount);
-        document.getElementById('countArchived').textContent = toArabicDigits(archivedCount);
-        document.getElementById('countAll').textContent = toArabicDigits(activeCount);
+        const cOpen = document.getElementById('countOpen');
+        const cReplied = document.getElementById('countReplied');
+        const cArchived = document.getElementById('countArchived');
+        const cAll = document.getElementById('countAll');
+        if (cOpen) cOpen.textContent = fmtNum(openCount);
+        if (cReplied) cReplied.textContent = fmtNum(repliedCount);
+        if (cArchived) cArchived.textContent = fmtNum(archivedCount);
+        if (cAll) cAll.textContent = fmtNum(activeCount);
 
-        const filtered = allTickets.filter((t) => {
-          if (currentFilter === 'open') return t.status === 'open';
-          if (currentFilter === 'replied') return t.status === 'replied';
-          if (currentFilter === 'archived') return t.status === 'archived';
-          return t.status !== 'archived';
+        const filtered = allTickets.filter((tItem) => {
+          if (currentFilter === 'open') return tItem.status === 'open';
+          if (currentFilter === 'replied') return tItem.status === 'replied';
+          if (currentFilter === 'archived') return tItem.status === 'archived';
+          return tItem.status !== 'archived';
         });
 
         if (!filtered.length) {
-          listEl.innerHTML = '<div class="ticket-empty-state">لا توجد تذاكر في هذا التصنيف حالياً.</div>';
+          listEl.innerHTML = `<div class="ticket-empty-state">${escapeHtml(t('admin.empty', 'لا توجد تذاكر في هذا التصنيف حالياً.'))}</div>`;
           return;
         }
 
-        listEl.innerHTML = filtered.map((t) => {
-          const isArchived = t.status === 'archived';
-          const isReplied = Boolean(t.admin_reply) && (t.status === 'replied' || isArchived);
-          const srcLabel = t.source === 'android-app' ? 'تطبيق الأندرويد' : 'الموقع الرسمي';
+        listEl.innerHTML = filtered.map((item) => {
+          const isArchived = item.status === 'archived';
+          const isReplied = Boolean(item.admin_reply) && (item.status === 'replied' || isArchived);
+          const srcLabel = item.source === 'android-app'
+            ? t('admin.src_android', 'تطبيق الأندرويد')
+            : t('admin.src_web', 'الموقع الرسمي');
           const badgeClass = isArchived ? 'status-archived' : (isReplied ? 'status-replied' : 'status-open');
-          const badgeText = isArchived ? 'مؤرشفة' : (isReplied ? 'تم الرد ✓' : 'بانتظار الرد');
+          const badgeText = isArchived
+            ? t('admin.badge_archived', 'مؤرشفة')
+            : (isReplied ? t('admin.badge_replied', 'تم الرد ✓') : t('admin.badge_open', 'بانتظار الرد'));
+          const mailSubject = t('admin.mailto_subj', 'رد على رسالتك في تطبيق محاسبتي ({id})', { id: item.ticket_id });
+          const waMsg = t('admin.wa_text', 'السلام عليكم {name}، بخصوص رسالتك في تطبيق محاسبتي ({id}):\n{reply}', {
+            name: item.name,
+            id: item.ticket_id,
+            reply: item.admin_reply || ''
+          });
           return `
             <article class="ticket-item admin-ticket-item">
               <div class="ticket-head">
                 <div class="ticket-id-wrap">
-                  <code class="ticket-code">${escapeHtml(t.ticket_id)}</code>
-                  <span class="ticket-status-badge ${badgeClass}">${badgeText}</span>
-                  <span class="ticket-source-pill">${srcLabel}</span>
+                  <code class="ticket-code" dir="ltr">${escapeHtml(item.ticket_id)}</code>
+                  <span class="ticket-status-badge ${badgeClass}">${escapeHtml(badgeText)}</span>
+                  <span class="ticket-source-pill">${escapeHtml(srcLabel)}</span>
                 </div>
-                <span class="ticket-date">${escapeHtml(formatDate(t.created_at))}</span>
+                <span class="ticket-date">${escapeHtml(formatDate(item.created_at))}</span>
               </div>
 
               <div class="ticket-meta-row">
-                <strong>المرسل: ${escapeHtml(t.name)}</strong>
-                <span>• ${escapeHtml(t.category)}</span>
-                ${t.app_version ? `<span>• الإصدار: ${escapeHtml(t.app_version)}</span>` : ''}
-                ${t.contact_email ? `<span dir="ltr">• ✉ ${escapeHtml(t.contact_email)}</span>` : ''}
-                ${t.contact_phone ? `<span dir="ltr">• 📱 ${escapeHtml(t.contact_phone)}</span>` : ''}
-                ${t.device_info ? `<span>• الجهاز: ${escapeHtml(t.device_info)}</span>` : ''}
+                <strong>${escapeHtml(t('admin.sender', 'المرسل: {name}', { name: item.name }))}</strong>
+                <span>• ${escapeHtml(item.category)}</span>
+                ${item.app_version ? `<span>• ${escapeHtml(t('admin.version', 'الإصدار: {ver}', { ver: item.app_version }))}</span>` : ''}
+                ${item.contact_email ? `<span dir="ltr">• ✉ ${escapeHtml(item.contact_email)}</span>` : ''}
+                ${item.contact_phone ? `<span dir="ltr">• 📱 ${escapeHtml(item.contact_phone)}</span>` : ''}
+                ${item.device_info ? `<span>• ${escapeHtml(t('admin.device', 'الجهاز: {dev}', { dev: item.device_info }))}</span>` : ''}
               </div>
 
-              ${(t.contact_email || t.contact_phone) ? `
+              ${(item.contact_email || item.contact_phone) ? `
                 <div class="ticket-manage-actions">
-                  ${t.contact_email ? `<a class="btn btn-outline btn-sm" href="mailto:${encodeURIComponent(t.contact_email)}?subject=${encodeURIComponent('رد على رسالتك في تطبيق محاسبتي (' + t.ticket_id + ')')}&body=${encodeURIComponent(t.admin_reply || '')}">✉ إرسال الرد عبر البريد</a>` : ''}
-                  ${t.contact_phone ? `<a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="https://wa.me/${encodeURIComponent(String(t.contact_phone).replace(/[^0-9]/g, ''))}?text=${encodeURIComponent('السلام عليكم ' + t.name + '، بخصوص رسالتك في تطبيق محاسبتي (' + t.ticket_id + '):\n' + (t.admin_reply || ''))}">📱 مراسلة عبر واتساب</a>` : ''}
+                  ${item.contact_email ? `<a class="btn btn-outline btn-sm" href="mailto:${encodeURIComponent(item.contact_email)}?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(item.admin_reply || '')}">${escapeHtml(t('admin.mailto_btn', '✉ إرسال الرد عبر البريد'))}</a>` : ''}
+                  ${item.contact_phone ? `<a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="https://wa.me/${encodeURIComponent(String(item.contact_phone).replace(/[^0-9]/g, ''))}?text=${encodeURIComponent(waMsg)}">${escapeHtml(t('admin.wa_btn', '📱 مراسلة عبر واتساب'))}</a>` : ''}
                 </div>
               ` : ''}
 
-              <p class="ticket-message-text">${escapeHtml(t.message)}</p>
+              <p class="ticket-message-text">${escapeHtml(item.message)}</p>
 
               ${isReplied ? `
                 <div class="ticket-reply-box">
                   <div class="ticket-reply-head">
-                    <strong>ردّك السابق</strong>
-                    <span>${escapeHtml(formatDate(t.replied_at))}</span>
+                    <strong>${escapeHtml(t('admin.prev_reply', 'ردّك السابق'))}</strong>
+                    <span>${escapeHtml(formatDate(item.replied_at))}</span>
                   </div>
-                  <p>${escapeHtml(t.admin_reply)}</p>
+                  <p>${escapeHtml(item.admin_reply)}</p>
                 </div>
               ` : ''}
 
-              <form class="admin-reply-form" data-ticket-id="${escapeHtml(t.ticket_id)}">
-                <textarea rows="2" placeholder="اكتب ردك هنا (أو تعديل الرد)..." required>${escapeHtml(t.admin_reply || '')}</textarea>
+              <form class="admin-reply-form" data-ticket-id="${escapeHtml(item.ticket_id)}">
+                <textarea rows="2" placeholder="${escapeHtml(t('admin.reply_placeholder', 'اكتب ردك هنا (أو تعديل الرد)...'))}" required>${escapeHtml(item.admin_reply || '')}</textarea>
                 <div class="admin-reply-actions">
                   <div class="ticket-manage-actions">
-                    <button type="button" class="btn btn-outline btn-sm admin-archive-btn" data-ticket-id="${escapeHtml(t.ticket_id)}" data-next-archived="${!isArchived}">
-                      ${isArchived ? 'استعادة من الأرشيف' : 'أرشفة'}
+                    <button type="button" class="btn btn-outline btn-sm admin-archive-btn" data-ticket-id="${escapeHtml(item.ticket_id)}" data-next-archived="${!isArchived}">
+                      ${escapeHtml(isArchived ? t('admin.btn_restore', 'استعادة من الأرشيف') : t('admin.btn_archive', 'أرشفة'))}
                     </button>
-                    <button type="button" class="btn btn-danger-outline btn-sm admin-delete-btn" data-ticket-id="${escapeHtml(t.ticket_id)}">
-                      حذف نهائياً
+                    <button type="button" class="btn btn-danger-outline btn-sm admin-delete-btn" data-ticket-id="${escapeHtml(item.ticket_id)}">
+                      ${escapeHtml(t('admin.btn_delete', 'حذف نهائياً'))}
                     </button>
                   </div>
-                  <button type="submit" class="btn btn-primary btn-sm">حفظ وإرسال الرد</button>
+                  <button type="submit" class="btn btn-primary btn-sm">${escapeHtml(t('admin.btn_save', 'حفظ وإرسال الرد'))}</button>
                 </div>
               </form>
             </article>
@@ -285,10 +298,16 @@
               const res = await archiveTicket(ticketId, nextArchived);
               const idx = allTickets.findIndex((x) => x.ticket_id === ticketId);
               if (idx >= 0) allTickets[idx].status = res.status;
-              showBox('adminGlobalStatus', 'success', nextArchived ? `تم نقل التذكرة ${ticketId} إلى الأرشيف.` : `تمت استعادة التذكرة ${ticketId} من الأرشيف.`);
+              showBox(
+                'adminGlobalStatus',
+                'success',
+                nextArchived
+                  ? t('admin.msg_archived', 'تم نقل التذكرة {id} إلى الأرشيف.', { id: ticketId })
+                  : t('admin.msg_restored', 'تمت استعادة التذكرة {id} من الأرشيف.', { id: ticketId })
+              );
               renderAdminTickets();
             } catch (err) {
-              showBox('adminGlobalStatus', 'error', err.message || 'تعذر تنفيذ الإجراء');
+              showBox('adminGlobalStatus', 'error', err.message || t('admin.err_action', 'تعذّر تنفيذ الإجراء.'));
               btn.disabled = false;
             }
           });
@@ -297,15 +316,15 @@
         listEl.querySelectorAll('.admin-delete-btn').forEach((btn) => {
           btn.addEventListener('click', async () => {
             const ticketId = btn.getAttribute('data-ticket-id');
-            if (!window.confirm(`هل أنت متأكد من حذف التذكرة ${ticketId} نهائياً من جدول البيانات؟`)) return;
+            if (!window.confirm(t('admin.confirm_delete', 'هل أنت متأكد من حذف التذكرة {id} نهائياً من جدول البيانات؟', { id: ticketId }))) return;
             btn.disabled = true;
             try {
               await deleteTicket(ticketId);
               allTickets = allTickets.filter((x) => x.ticket_id !== ticketId);
-              showBox('adminGlobalStatus', 'success', `تم حذف التذكرة ${ticketId} نهائياً.`);
+              showBox('adminGlobalStatus', 'success', t('admin.msg_deleted', 'تم حذف التذكرة {id} نهائياً.', { id: ticketId }));
               renderAdminTickets();
             } catch (err) {
-              showBox('adminGlobalStatus', 'error', err.message || 'تعذر حذف التذكرة');
+              showBox('adminGlobalStatus', 'error', err.message || t('admin.err_delete', 'تعذّر حذف التذكرة.'));
               btn.disabled = false;
             }
           });
@@ -321,7 +340,7 @@
             if (!replyText) return;
 
             btn.disabled = true;
-            btn.textContent = 'جارٍ الحفظ...';
+            btn.textContent = t('admin.btn_saving', 'جارٍ الحفظ...');
             try {
               const res = await sendReply(ticketId, replyText);
               const idx = allTickets.findIndex((x) => x.ticket_id === ticketId);
@@ -330,12 +349,16 @@
                 allTickets[idx].admin_reply = replyText;
                 allTickets[idx].replied_at = res.replied_at || new Date().toISOString();
               }
-              showBox('adminGlobalStatus', 'success', `تم حفظ الرد على التذكرة ${ticketId} بنجاح، وسيظهر للمستخدم في الموقع ويصله كإشعار في التطبيق.`);
+              showBox(
+                'adminGlobalStatus',
+                'success',
+                t('admin.msg_replied', 'تم حفظ الرد على التذكرة {id} بنجاح، وسيظهر للمستخدم في الموقع ويصله كإشعار في التطبيق.', { id: ticketId })
+              );
               renderAdminTickets();
             } catch (err) {
-              showBox('adminGlobalStatus', 'error', err.message || 'تعذر حفظ الرد');
+              showBox('adminGlobalStatus', 'error', err.message || t('admin.err_reply', 'تعذّر حفظ الرد.'));
               btn.disabled = false;
-              btn.textContent = 'حفظ وإرسال الرد';
+              btn.textContent = t('admin.btn_save', 'حفظ وإرسال الرد');
             }
           });
         });
@@ -355,14 +378,14 @@
         const secret = (document.getElementById('adminSecretInput').value || '').trim();
         const btn = document.getElementById('adminLoginBtn');
         btn.disabled = true;
-        btn.textContent = 'جارٍ التحقق...';
+        btn.textContent = t('admin.btn_verifying', 'جارٍ التحقق...');
         try {
           await enterDashboard(secret);
         } catch (err) {
-          showBox('adminAuthStatus', 'error', err.message || 'تعذر الدخول');
+          showBox('adminAuthStatus', 'error', err.message || t('admin.err_load', 'تعذّر الدخول.'));
         } finally {
           btn.disabled = false;
-          btn.textContent = 'دخول وتحميل التذاكر';
+          btn.textContent = t('admin.login_btn', 'دخول وتحميل التذاكر');
         }
       });
 
@@ -378,7 +401,7 @@
         try {
           allTickets = await fetchAdminTickets(currentSecret);
           renderAdminTickets();
-          showBox('adminGlobalStatus', 'success', 'تم تحديث قائمة التذاكر بنجاح.');
+          showBox('adminGlobalStatus', 'success', t('admin.msg_refreshed', 'تم تحديث قائمة التذاكر بنجاح.'));
         } catch (err) {
           showBox('adminGlobalStatus', 'error', err.message);
         }
@@ -390,6 +413,12 @@
         allTickets = [];
         document.getElementById('adminDashboard').style.display = 'none';
         document.getElementById('adminAuthCard').style.display = 'block';
+      });
+
+      window.addEventListener('muhasabati:langchange', () => {
+        if (document.getElementById('adminDashboard').style.display !== 'none') {
+          renderAdminTickets();
+        }
       });
 
       if (currentSecret && isApiConfigured()) {

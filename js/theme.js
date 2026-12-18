@@ -33,7 +33,8 @@
 
     const activeLabel = document.getElementById('activeThemeLabel');
     if (activeLabel) {
-      activeLabel.textContent = THEME_META[validKey].label;
+      const i = window.MuhasabatiI18n;
+      activeLabel.textContent = i ? i.t(`theme.${validKey}`, THEME_META[validKey].label) : THEME_META[validKey].label;
     }
   }
 
@@ -54,7 +55,7 @@
     const preloadHero = document.createElement('link');
     preloadHero.rel = 'preload';
     preloadHero.as = 'image';
-    preloadHero.href = `assets/screenshots/01-dashboard-top-${initialTheme}.webp`;
+    preloadHero.href = `assets/screenshots/thumbs/01-dashboard-top-${initialTheme}.webp`;
     preloadHero.fetchPriority = 'high';
     document.head.appendChild(preloadHero);
   }
@@ -66,6 +67,10 @@
         applyTheme(btn.getAttribute('data-set-theme'));
       });
     });
+  });
+
+  window.addEventListener('muhasabati:langchange', () => {
+    applyTheme(document.documentElement.getAttribute('data-theme') || initialTheme);
   });
 
   window.MuhasabatiTheme = { applyTheme };

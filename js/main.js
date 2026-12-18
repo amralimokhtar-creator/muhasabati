@@ -199,10 +199,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const statNumEls = Array.from(document.querySelectorAll('.stat-num'));
   if (statNumEls.length) {
+    statNumEls.forEach((el) => {
+      const parsed = arDigitsToInt(el.textContent);
+      if (!isNaN(parsed)) el.dataset.targetVal = String(parsed);
+    });
     const animateCounter = (el) => {
       if (el.dataset.counted === '1') return;
       el.dataset.counted = '1';
-      const target = arDigitsToInt(el.textContent);
+      const target = Number(el.dataset.targetVal || arDigitsToInt(el.textContent));
       if (isNaN(target) || target === 0 || reducedMotion) return;
 
       const duration = Math.min(1300, Math.max(650, target > 100 ? 1250 : 750));
@@ -211,11 +215,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const progress = Math.min(1, (now - startTime) / duration);
         const eased = 1 - Math.pow(1 - progress, 4);
         const current = Math.round(target * eased);
-        el.textContent = current.toLocaleString('ar-EG');
+        el.textContent = fmtNum(current);
         if (progress < 1) {
           requestAnimationFrame(step);
         } else {
-          el.textContent = target.toLocaleString('ar-EG');
+          el.textContent = fmtNum(target);
         }
       };
       requestAnimationFrame(step);
@@ -262,15 +266,21 @@ document.addEventListener('DOMContentLoaded', () => {
   if (heroSec) {
     heroSec.setAttribute('data-device', isAndroid ? 'android' : 'desktop');
   }
-  if (deviceHint) {
+  const i18n = () => window.MuhasabatiI18n;
+  const t = (key, arFallback, vars) => (i18n() ? i18n().t(key, arFallback, vars) : arFallback);
+  const fmtNum = (val, opts) => (i18n() ? i18n().formatNumber(val, opts) : Number(val).toLocaleString('ar-EG', opts));
+
+  const renderAndroidHint = () => {
+    if (!deviceHint) return;
     if (isAndroid) {
       deviceHint.hidden = false;
       deviceHint.className = 'device-smart-hint is-android';
-      deviceHint.innerHTML = '<span>📱 تتصفّح من هاتف أندرويد — اضغط للتحميل والتثبيت المباشر الآن</span>';
+      deviceHint.innerHTML = `<span>${t('main.android_hint', '📱 تتصفّح من هاتف أندرويد — اضغط للتحميل والتثبيت المباشر الآن')}</span>`;
     } else {
       deviceHint.hidden = true;
     }
-  }
+  };
+  renderAndroidHint();
 
   // ── 8. البحث الذكي الفوري في المميزات والأسئلة (Ctrl + K) ──
   const searchModal = document.getElementById('quickSearchModal');
@@ -290,35 +300,37 @@ document.addEventListener('DOMContentLoaded', () => {
   function buildSearchIndex() {
     const items = [];
     const enc = window.MuhasabatiEncyclopedia;
-    if (enc && Array.isArray(enc.pillars)) {
-      enc.pillars.forEach((p, pIdx) => {
+    const pillarsList = enc && typeof enc.getLocalizedPillars === 'function'
+      ? enc.getLocalizedPillars()
+      : (enc && Array.isArray(enc.pillars) ? enc.pillars : []);
+    pillarsList.forEach((p, pIdx) => {
+      items.push({
+        type: 'pillar',
+        badge: p.badge,
+        title: p.title,
+        snippet: p.subtitle,
+        pillarIdx: pIdx,
+        norm: normalizeAr(`${p.tabLabel} ${p.title} ${p.subtitle}`)
+      });
+      (p.features || []).forEach((f, fIdx) => {
         items.push({
-          type: 'pillar',
-          badge: p.badge,
-          title: p.title,
-          snippet: p.subtitle,
+          type: 'feature',
+          badge: p.tabLabel,
+          title: f.title,
+          snippet: f.desc,
           pillarIdx: pIdx,
-          norm: normalizeAr(`${p.tabLabel} ${p.title} ${p.subtitle}`)
-        });
-        (p.features || []).forEach((f, fIdx) => {
-          items.push({
-            type: 'feature',
-            badge: p.tabLabel,
-            title: f.title,
-            snippet: f.desc,
-            pillarIdx: pIdx,
-            featureIdx: fIdx,
-            norm: normalizeAr(`${f.title} ${f.desc} ${p.tabLabel}`)
-          });
+          featureIdx: fIdx,
+          norm: normalizeAr(`${f.title} ${f.desc} ${p.tabLabel}`)
         });
       });
-    }
+    });
+    const faqBadge = t('main.search_faq_badge', 'الأسئلة الشائعة');
     document.querySelectorAll('#faq .faq-item').forEach((faqEl, idx) => {
       const q = faqEl.querySelector('summary')?.textContent || '';
       const a = faqEl.querySelector('.faq-answer')?.textContent || '';
       items.push({
         type: 'faq',
-        badge: 'الأسئلة الشائعة',
+        badge: faqBadge,
         title: q.trim(),
         snippet: a.trim(),
         faqEl,
@@ -342,7 +354,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!matches.length) {
       const emptyDiv = document.createElement('div');
       emptyDiv.className = 'quick-search-empty';
-      emptyDiv.textContent = `لم نجد نتائج مطابقة لـ «${queryRaw}» — جرّب كلمة أخرى مثل: ورش، التفاسير، البخاري، أو الزكاة.`;
+      emptyDiv.textContent = t(
+        'main.search_empty',
+        `لم نجد نتائج مطابقة لـ «${queryRaw}» — جرّب كلمة أخرى مثل: ورش، التفاسير، البخاري، أو الزكاة.`,
+        { q: queryRaw }
+      );
       searchResultsEl.replaceChildren(emptyDiv);
       return;
     }
@@ -432,8 +448,22 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ── 9. بطاقة انشر تُؤجَر (مشاركة منسّقة للواتساب، تيليجرام، X، والنسخ) ──
-  const shareUrl = 'https://amralimokhtar-creator.github.io/muhasabati/';
-  const shareMsg = `تطبيق مُحَاسَبَتِي — رفيق المسلم اليومي الشامل (محاسبة يومية عبر ٦ فترات، مصحف متكامل بروايات وتفاسير، الصحيحان أوفلاين، أوراد وأذكار وسبحة ومواقيت وصدقة سر) • مجاني ١٠٠٪ وبلا إعلانات: ${shareUrl}`;
+  const getShareUrl = () => {
+    const base = 'https://amralimokhtar-creator.github.io/muhasabati/';
+    return i18n() && i18n().isEn() ? `${base}?lang=en` : base;
+  };
+  const getShareMsg = () => {
+    const url = getShareUrl();
+    return t(
+      'main.share_msg',
+      'تطبيق مُحَاسَبَتِي — رفيق المسلم اليومي الشامل (محاسبة يومية عبر ٦ فترات، مصحف متكامل بروايات وتفاسير، الصحيحان أوفلاين، أوراد وأذكار وسبحة ومواقيت وصدقة سر) • مجاني ١٠٠٪ وبلا إعلانات: {url}',
+      { url }
+    );
+  };
+  const syncShareUrlChip = () => {
+    const chip = document.querySelector('#shareInviteText .share-url-chip');
+    if (chip) chip.textContent = getShareUrl();
+  };
   const shareToast = document.getElementById('shareCopyToast');
   const waBtn = document.getElementById('shareWhatsAppBtn');
   const tgBtn = document.getElementById('shareTelegramBtn');
@@ -443,48 +473,75 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (waBtn) {
     waBtn.addEventListener('click', () => {
-      window.open(`https://wa.me/?text=${encodeURIComponent(shareMsg)}`, '_blank', 'noopener');
+      window.open(`https://wa.me/?text=${encodeURIComponent(getShareMsg())}`, '_blank', 'noopener');
     });
   }
   if (tgBtn) {
     tgBtn.addEventListener('click', () => {
-      window.open(`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareMsg)}`, '_blank', 'noopener');
+      window.open(`https://t.me/share/url?url=${encodeURIComponent(getShareUrl())}&text=${encodeURIComponent(getShareMsg())}`, '_blank', 'noopener');
     });
   }
   if (xBtn) {
     xBtn.addEventListener('click', () => {
-      window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareMsg)}`, '_blank', 'noopener');
+      window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(getShareMsg())}`, '_blank', 'noopener');
     });
   }
   if (nativeShareBtn && navigator.share) {
     nativeShareBtn.hidden = false;
     nativeShareBtn.addEventListener('click', () => {
-      navigator.share({ title: 'تطبيق مُحَاسَبَتِي — رفيق المسلم اليومي', text: shareMsg, url: shareUrl }).catch(() => {});
+      navigator.share({
+        title: t('main.share_title', 'تطبيق مُحَاسَبَتِي — رفيق المسلم اليومي'),
+        text: getShareMsg(),
+        url: getShareUrl()
+      }).catch(() => {});
     });
   }
   if (copyShareBtn) {
     copyShareBtn.addEventListener('click', async () => {
+      const msg = getShareMsg();
       try {
-        await navigator.clipboard.writeText(shareMsg);
-        if (shareToast) shareToast.textContent = '✓ تم نسخ رسالة الدعوة والرابط — جزاك الله خيراً';
+        await navigator.clipboard.writeText(msg);
+        if (shareToast) shareToast.textContent = t('main.share_copied', '✓ تم نسخ رسالة الدعوة والرابط — جزاك الله خيراً');
       } catch (_) {
         const ta = document.createElement('textarea');
-        ta.value = shareMsg;
+        ta.value = msg;
         document.body.appendChild(ta);
         ta.select();
         document.execCommand('copy');
         document.body.removeChild(ta);
-        if (shareToast) shareToast.textContent = '✓ تم نسخ رسالة الدعوة والرابط';
+        if (shareToast) shareToast.textContent = t('main.share_copied_short', '✓ تم نسخ رسالة الدعوة والرابط');
       }
       setTimeout(() => { if (shareToast) shareToast.textContent = ''; }, 4000);
     });
   }
 
   // ── 10. تحديث سنة حقوق النشر تلقائياً ──
-  const yearEl = document.getElementById('footerYear');
-  if (yearEl) {
-    yearEl.textContent = new Date().getFullYear().toLocaleString('ar-EG', { useGrouping: false });
-  }
+  const updateFooterYear = () => {
+    const yearEl = document.getElementById('footerYear');
+    if (yearEl) {
+      yearEl.textContent = fmtNum(new Date().getFullYear(), { useGrouping: false });
+    }
+  };
+  updateFooterYear();
+
+  window.addEventListener('muhasabati:langchange', () => {
+    searchIndexCache = null;
+    renderAndroidHint();
+    syncShareUrlChip();
+    updateFooterYear();
+    statNumEls.forEach((el) => {
+      if (el.dataset.targetVal) {
+        el.textContent = fmtNum(Number(el.dataset.targetVal));
+      }
+    });
+    if (searchModal && searchModal.classList.contains('open')) {
+      renderSearchResults(searchInput ? searchInput.value : '');
+    }
+    requestAnimationFrame(() => {
+      refreshScrollBounds();
+      syncNavPill(false);
+    });
+  });
 
   // ── 11. تحميل لقطة الشاشة الحقيقية في هاتف Hero مع تأثير انتقال سلس عند تبديل السمة ──
   const heroPhone = document.getElementById('heroPhonePreview');

@@ -364,14 +364,23 @@
     }
   }
 
+  const i18n = () => window.MuhasabatiI18n;
+  const t = (key, arFallback, vars) => (i18n() ? i18n().t(key, arFallback, vars) : arFallback);
+  const fmtNum = (n) => (i18n() ? i18n().formatNumber(n) : Number(n).toLocaleString('ar-EG'));
+  let lastLoadedPayload = null;
+
   function formatBytesMB(bytes) {
-    if (!bytes || bytes <= 0) return 'ملف APK';
-    const mb = bytes / (1024 * 1024);
-    return `${mb.toFixed(1).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)])} ميجابايت`;
+    const mb = Number(bytes || 0) / (1024 * 1024);
+    if (mb <= 0) return t('releases.available_now', 'متاح للتحميل');
+    const numStr = i18n() && i18n().isEn()
+      ? mb.toFixed(1)
+      : mb.toFixed(1).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+    return t('releases.size_mb', `${numStr} ميجابايت`, { n: numStr });
   }
 
   function formatArabicDate(isoString) {
-    if (!isoString) return 'حديثاً';
+    if (!isoString) return t('releases.recently', 'حديثاً');
+    if (i18n()) return i18n().formatDate(isoString);
     try {
       const date = new Date(isoString);
       return date.toLocaleDateString('ar-EG', {
@@ -441,7 +450,7 @@
       .replace(/\/n(?=\s*[\d\u0660-\u0669\-•*\u{1F300}-\u{1FAFF}\u0600-\u06FF])/gu, '\n')
       .trim();
     if (!raw) {
-      return '<p class="changelog-empty">تحسينات عامة للأداء والاستقرار في هذا الإصدار.</p>';
+      return `<p class="changelog-empty">${escapeHtml(t('releases.changelog_empty', 'تحسينات عامة للأداء والاستقرار في هذا الإصدار.'))}</p>`;
     }
 
     const lines = raw.split(/\r?\n/);
@@ -531,11 +540,11 @@
     if (!el) return;
     const finalValue = Math.max(0, Number(target || 0));
     if (finalValue === 0) {
-      el.textContent = 'متاح للتحميل الآن';
+      el.textContent = t('releases.available_now', 'متاح للتحميل الآن');
       return;
     }
 
-    const formattedFinal = formatArabicNumber(finalValue);
+    const formattedFinal = fmtNum(finalValue);
     if (el.textContent.trim() === formattedFinal) {
       return;
     }
@@ -547,11 +556,11 @@
       const progress = Math.min(1, (now - startTime) / duration);
       const eased = 1 - Math.pow(1 - progress, 3);
       const current = Math.round(finalValue * eased);
-      el.textContent = formatArabicNumber(current);
+      el.textContent = fmtNum(current);
       if (progress < 1) {
         requestAnimationFrame(frame);
       } else {
-        el.textContent = formatArabicNumber(finalValue);
+        el.textContent = fmtNum(finalValue);
       }
     }
     requestAnimationFrame(frame);
@@ -694,11 +703,11 @@
 
     if (heroBtn) heroBtn.href = apk.url;
     if (heroLabel) {
-      heroLabel.textContent = `تحميل أحدث إصدار مجاناً (${tag})`;
+      heroLabel.textContent = t('releases.hero_cta', `تحميل أحدث إصدار مجاناً (${tag})`, { tag });
     }
     if (heroMeta) {
       const sizePart = apk.size > 0 ? ` • ${formatBytesMB(apk.size)}` : '';
-      heroMeta.textContent = `الإصدار الحالي: ${tag}${sizePart}`;
+      heroMeta.textContent = t('releases.hero_meta', `الإصدار الحالي: ${tag}${sizePart}`, { tag, size: sizePart });
     }
     if (navBtn) {
       navBtn.href = apk.url;
@@ -714,7 +723,9 @@
       if (total > 0) {
         animateCounter(downloadsEl, total);
       } else {
-        downloadsEl.textContent = source === 'fallback' ? 'تحديث تلقائي متصل' : 'متاح للتحميل الآن';
+        downloadsEl.textContent = source === 'fallback'
+          ? t('releases.live_connected', 'تحديث تلقائي متصل')
+          : t('releases.available_now', 'متاح للتحميل الآن');
       }
     }
   }
@@ -728,8 +739,8 @@
       container.className = 'releases-wrapper';
       container.innerHTML = `
         <div class="stage-placeholder-box">
-          <h3>لم يتم نشر إصدارات عامة بعد</h3>
-          <p>يمكنك متابعة صفحة الإصدارات مباشرة على <a href="https://github.com/${REPO}/releases" target="_blank" rel="noopener" style="color: var(--primary); font-weight: 700;">GitHub Releases</a>.</p>
+          <h3>${escapeHtml(t('releases.empty_title', 'لم يتم نشر إصدارات عامة بعد'))}</h3>
+          <p>${t('releases.empty_desc_html', `يمكنك متابعة صفحة الإصدارات مباشرة على <a href="https://github.com/${REPO}/releases" target="_blank" rel="noopener" style="color: var(--primary); font-weight: 700;">GitHub Releases</a>.`, { repo: REPO })}</p>
         </div>
       `;
       return;
@@ -743,17 +754,17 @@
 
     const syncLabel =
       source === 'github-live' || source === 'live-cache'
-        ? 'متصل مباشرة بـ GitHub Releases'
+        ? t('releases.sync_live', 'متصل مباشرة بـ GitHub Releases')
         : source === 'synced-json'
-          ? 'محدّث تلقائياً عبر GitHub Actions'
-          : 'وضع المعاينة المحلية';
+          ? t('releases.sync_action', 'محدّث تلقائياً عبر GitHub Actions')
+          : t('releases.sync_fallback', 'وضع المعاينة المحلية');
 
     const olderHtml = older.length
       ? `
         <div class="archive-block">
           <div class="archive-header">
-            <h3>أرشيف الإصدارات السابقة (${formatArabicNumber(older.length)})</h3>
-            <span class="archive-sub">جميع النسخ السابقة وسجل تغييراتها متاحة للرجوع والتحميل</span>
+            <h3>${escapeHtml(t('releases.archive_title', `أرشيف الإصدارات السابقة (${fmtNum(older.length)})`, { n: fmtNum(older.length) }))}</h3>
+            <span class="archive-sub">${escapeHtml(t('releases.archive_sub', 'جميع النسخ السابقة وسجل تغييراتها متاحة للرجوع والتحميل'))}</span>
           </div>
           <div class="release-timeline">
             ${older
@@ -773,13 +784,13 @@
                             <div class="timeline-meta">
                               <span>${formatArabicDate(rel.published_at)}</span>
                               ${apk.size > 0 ? `<span>• ${formatBytesMB(apk.size)}</span>` : ''}
-                              ${relDl > 0 ? `<span>• ${formatArabicNumber(relDl)} تحميل</span>` : ''}
+                              ${relDl > 0 ? `<span>• ${escapeHtml(t('releases.downloads_inline', `${fmtNum(relDl)} تحميل`, { n: fmtNum(relDl) }))}</span>` : ''}
                             </div>
                           </div>
                         </div>
                         <div class="timeline-summary-actions">
                           <a href="${escapeHtml(apk.url)}" target="_blank" rel="noopener" class="btn-mini-dl" onclick="event.stopPropagation()">
-                            تحميل APK
+                            ${escapeHtml(t('releases.mini_dl', 'تحميل APK'))}
                           </a>
                           <span class="chevron-indicator" aria-hidden="true">⌄</span>
                         </div>
@@ -787,8 +798,8 @@
                       <div class="timeline-body">
                         <div class="changelog-content">${renderReleaseMarkdown(rel.body)}</div>
                         <div class="timeline-footer-links">
-                          <a href="${escapeHtml(apk.url)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">تحميل هذا الإصدار (${escapeHtml(rel.tag_name)})</a>
-                          <a href="${escapeHtml(rel.html_url)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">عرض على GitHub</a>
+                          <a href="${escapeHtml(apk.url)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">${escapeHtml(t('releases.dl_this_ver', `تحميل هذا الإصدار (${rel.tag_name})`, { tag: rel.tag_name }))}</a>
+                          <a href="${escapeHtml(rel.html_url)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">${escapeHtml(t('releases.view_github', 'عرض على GitHub'))}</a>
                         </div>
                       </div>
                     </details>
@@ -801,7 +812,7 @@
             older.length > 4
               ? `<div class="archive-more-wrap">
                    <button type="button" class="btn btn-outline" id="toggleMoreReleasesBtn">
-                     عرض جميع الإصدارات السابقة (${formatArabicNumber(older.length)})
+                     ${escapeHtml(t('releases.show_all_older', `عرض جميع الإصدارات السابقة (${fmtNum(older.length)})`, { n: fmtNum(older.length) }))}
                    </button>
                  </div>`
               : ''
@@ -816,36 +827,36 @@
       <article class="latest-release-card">
         <div class="latest-release-top">
           <div class="latest-badges">
-            <span class="badge-latest">★ أحدث إصدار مستقر</span>
+            <span class="badge-latest">${escapeHtml(t('releases.latest_badge', '★ أحدث إصدار مستقر'))}</span>
             <span class="version-chip version-chip-lg">${escapeHtml(latest.tag_name)}</span>
             <span class="sync-status-pill">
               <span class="sync-dot"></span>
-              ${syncLabel}
+              ${escapeHtml(syncLabel)}
             </span>
           </div>
           <div class="latest-downloads-pill">
-            <span class="dl-pill-label">إجمالي تحميلات التطبيق</span>
-            <strong class="dl-pill-value">${totalDownloads > 0 ? formatArabicNumber(totalDownloads) : 'متصل تلقائياً'}</strong>
+            <span class="dl-pill-label">${escapeHtml(t('releases.total_downloads_label', 'إجمالي تحميلات التطبيق'))}</span>
+            <strong class="dl-pill-value">${totalDownloads > 0 ? fmtNum(totalDownloads) : escapeHtml(t('releases.live_connected', 'متصل تلقائياً'))}</strong>
           </div>
         </div>
 
-        <h3 class="latest-release-title">${escapeHtml(latest.name || `الإصدار ${latest.tag_name}`)}</h3>
+        <h3 class="latest-release-title">${escapeHtml(latest.name || t('releases.version_fallback', `الإصدار ${latest.tag_name}`, { tag: latest.tag_name }))}</h3>
 
         <div class="latest-meta-row">
-          <span>📅 تاريخ النشر: <strong>${formatArabicDate(latest.published_at)}</strong></span>
-          <span>📦 الحجم: <strong>${formatBytesMB(latestApk.size)}</strong></span>
-          <span>🤖 التوافق: <strong>أندرويد 7.0 فأحدث</strong></span>
-          ${latestDownloads > 0 ? `<span>⬇ تحميلات هذا الإصدار: <strong>${formatArabicNumber(latestDownloads)}</strong></span>` : ''}
+          <span>📅 ${escapeHtml(t('releases.published_label', 'تاريخ النشر:'))} <strong>${formatArabicDate(latest.published_at)}</strong></span>
+          <span>📦 ${escapeHtml(t('releases.size_label', 'الحجم:'))} <strong>${formatBytesMB(latestApk.size)}</strong></span>
+          <span>🤖 ${escapeHtml(t('releases.compat_label', 'التوافق:'))} <strong>${escapeHtml(t('releases.compat_val', 'أندرويد 7.0 فأحدث'))}</strong></span>
+          ${latestDownloads > 0 ? `<span>⬇ ${escapeHtml(t('releases.release_dl_label', 'تحميلات هذا الإصدار:'))} <strong>${fmtNum(latestDownloads)}</strong></span>` : ''}
         </div>
 
-        <div class="apk-trust-pill-row" aria-label="شارات الموثوقية والأمان للنسخة الرسمية">
-          <span class="apk-trust-pill">🛡️ APK موقّع رقمياً بالمفتاح الرسمي</span>
-          <span class="apk-trust-pill">🔄 التحديث فوق المثبّت يحفظ سجلاتك وختماتك</span>
-          <span class="apk-trust-pill">🔒 مفحوص وخالٍ ١٠٠٪ من الإعلانات والتتبّع</span>
+        <div class="apk-trust-pill-row" aria-label="APK trust badges">
+          <span class="apk-trust-pill">${escapeHtml(t('releases.trust_1', '🛡️ APK موقّع رقمياً بالمفتاح الرسمي'))}</span>
+          <span class="apk-trust-pill">${escapeHtml(t('releases.trust_2', '🔄 التحديث فوق المثبّت يحفظ سجلاتك وختماتك'))}</span>
+          <span class="apk-trust-pill">${escapeHtml(t('releases.trust_3', '🔒 مفحوص وخالٍ ١٠٠٪ من الإعلانات والتتبّع'))}</span>
         </div>
 
         <div class="latest-changelog-box">
-          <div class="latest-changelog-title">ما الجديد في هذا التحديث:</div>
+          <div class="latest-changelog-title">${escapeHtml(t('releases.whats_new', 'ما الجديد في هذا التحديث:'))}</div>
           <div class="changelog-content">${renderReleaseMarkdown(latest.body)}</div>
         </div>
 
@@ -856,11 +867,11 @@
               <polyline points="7 10 12 15 17 10"/>
               <line x1="12" y1="15" x2="12" y2="3"/>
             </svg>
-            <span>تحميل مباشر (${escapeHtml(latestApk.name)})</span>
+            <span>${escapeHtml(t('releases.download_direct', `تحميل مباشر (${latestApk.name})`, { name: latestApk.name }))}</span>
           </a>
 
           <a href="${escapeHtml(latest.html_url)}" target="_blank" rel="noopener" class="btn btn-outline btn-lg">
-            <span>صفحة الإصدار على GitHub</span>
+            <span>${escapeHtml(t('releases.view_github', 'صفحة الإصدار على GitHub'))}</span>
           </a>
         </div>
       </article>
@@ -869,32 +880,32 @@
       <div class="install-guide-card">
         <div class="install-guide-header">
           <div>
-            <h3>دليل التثبيت والتحديث الآمن (بدون فقدان أي بيانات)</h3>
-            <p>عند تثبيت أي تحديث جديد فوق النسخة الحالية، يحتفظ التطبيق تلقائياً بكامل سجل محاسبتك، ختماتك، أورادك، ومقامك الإيماني.</p>
+            <h3>${escapeHtml(t('releases.guide_title', 'دليل التثبيت والتحديث الآمن (بدون فقدان أي بيانات)'))}</h3>
+            <p>${escapeHtml(t('releases.guide_sub', 'عند تثبيت أي تحديث جديد فوق النسخة الحالية، يحتفظ التطبيق تلقائياً بكامل سجل محاسبتك، ختماتك، أورادك، ومقامك الإيماني.'))}</p>
           </div>
-          <span class="safe-badge">✓ موقّع رقمياً وآمن ١٠٠٪</span>
+          <span class="safe-badge">${escapeHtml(t('releases.guide_badge', '✓ موقّع رقمياً وآمن ١٠٠٪'))}</span>
         </div>
 
         <div class="install-steps-grid">
           <div class="install-step">
-            <span class="step-num">١</span>
-            <h4>حمّل ملف الـ APK</h4>
-            <p>اضغط على زر التحميل المباشر بالأعلى لتنزيل أحدث نسخة رسمية من مستودع GitHub.</p>
+            <span class="step-num">${fmtNum(1)}</span>
+            <h4>${escapeHtml(t('releases.step1_title', 'حمّل ملف الـ APK'))}</h4>
+            <p>${escapeHtml(t('releases.step1_desc', 'اضغط على زر التحميل المباشر بالأعلى لتنزيل أحدث نسخة رسمية من مستودع GitHub.'))}</p>
           </div>
           <div class="install-step">
-            <span class="step-num">٢</span>
-            <h4>السماح بالتثبيت</h4>
-            <p>عند الفتح لأول مرة، فعّل خيار «السماح من هذا المصدر» للمتصفح أو مدير الملفات.</p>
+            <span class="step-num">${fmtNum(2)}</span>
+            <h4>${escapeHtml(t('releases.step2_title', 'السماح بالتثبيت'))}</h4>
+            <p>${escapeHtml(t('releases.step2_desc', 'عند الفتح لأول مرة، فعّل خيار «السماح من هذا المصدر» للمتصفح أو مدير الملفات.'))}</p>
           </div>
           <div class="install-step">
-            <span class="step-num">٣</span>
-            <h4>تثبيت أو تحديث فوري</h4>
-            <p>اضغط «تثبيت / تحديث»؛ وإن ظهر فحص حماية أندرويد فهذا إجراء روتيني للتطبيقات خارج المتجر — اضغط متابعة.</p>
+            <span class="step-num">${fmtNum(3)}</span>
+            <h4>${escapeHtml(t('releases.step3_title', 'تثبيت أو تحديث فوري'))}</h4>
+            <p>${escapeHtml(t('releases.step3_desc', 'اضغط «تثبيت / تحديث»؛ وإن ظهر فحص حماية أندرويد فهذا إجراء روتيني للتطبيقات خارج المتجر — اضغط متابعة.'))}</p>
           </div>
           <div class="install-step">
-            <span class="step-num">٤</span>
-            <h4>ابدأ رحلتك أو استكملها</h4>
-            <p>افتح «محاسبتي» فوراً؛ جميع بياناتك محلية ١٠٠٪ مع إمكانية النسخ الاحتياطي السحابي عبر Google Drive.</p>
+            <span class="step-num">${fmtNum(4)}</span>
+            <h4>${escapeHtml(t('releases.step4_title', 'ابدأ رحلتك أو استكملها'))}</h4>
+            <p>${escapeHtml(t('releases.step4_desc', 'افتح «محاسبتي» فوراً؛ جميع بياناتك محلية ١٠٠٪ مع إمكانية النسخ الاحتياطي السحابي عبر Google Drive.'))}</p>
           </div>
         </div>
       </div>
@@ -911,8 +922,8 @@
           el.classList.toggle('hidden', !expanded);
         });
         moreBtn.textContent = expanded
-          ? 'إظهار أحدث ٤ إصدارات فقط'
-          : `عرض جميع الإصدارات السابقة (${formatArabicNumber(older.length)})`;
+          ? t('releases.show_fewer_older', 'إظهار أحدث ٤ إصدارات فقط')
+          : t('releases.show_all_older', `عرض جميع الإصدارات السابقة (${fmtNum(older.length)})`, { n: fmtNum(older.length) });
       });
     }
   }
@@ -971,7 +982,15 @@
       loadReleasesData(),
       loadAndRenderRoadmap()
     ]);
+    lastLoadedPayload = { data, source };
     hydrateHeroAndNav(data, source);
     renderReleasesSection(data, source);
+  });
+
+  window.addEventListener('muhasabati:langchange', () => {
+    if (lastLoadedPayload) {
+      hydrateHeroAndNav(lastLoadedPayload.data, lastLoadedPayload.source);
+      renderReleasesSection(lastLoadedPayload.data, lastLoadedPayload.source);
+    }
   });
 })();

@@ -11,7 +11,14 @@
   const OFFICIAL_SITE_URL = 'https://amralimokhtar-creator.github.io/muhasabati/';
 
   let activeSubFilter = 'active'; // 'active' | 'archived'
+  let activeSupportTab = 'new'; // 'new' | 'track'
   let autoPollTimer = null;
+  let globalClickBound = false;
+
+  const i18n = () => window.MuhasabatiI18n;
+  const t = (key, arFallback, vars) => (i18n() ? i18n().t(key, arFallback, vars) : arFallback);
+  const fmtNum = (n) => (i18n() ? i18n().formatNumber(n, { useGrouping: false }) : String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]));
+  const getSiteShareUrl = () => (i18n() && i18n().isEn() ? `${OFFICIAL_SITE_URL}?lang=en` : OFFICIAL_SITE_URL);
 
   function isApiConfigured() {
     return typeof SUPPORT_API_URL === 'string' && SUPPORT_API_URL.startsWith('https://script.google.com/');
@@ -27,7 +34,8 @@
   }
 
   function formatDate(iso) {
-    if (!iso) return 'الآن';
+    if (!iso) return i18n() ? i18n().formatDateTime('') : 'الآن';
+    if (i18n()) return i18n().formatDateTime(iso);
     try {
       return new Date(iso).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' });
     } catch (_) {
@@ -36,7 +44,7 @@
   }
 
   function toArabicDigits(val) {
-    return String(val).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+    return fmtNum(val);
   }
 
   function loadStoredTickets() {
@@ -140,17 +148,17 @@
 
     const countText =
       unseenTickets.length > 1
-        ? `وصلت ${toArabicDigits(unseenTickets.length)} ردود جديدة من مطوّر مُحَاسَبَتِي`
-        : `ردّ مطوّر مُحَاسَبَتِي على رسالتك (${escapeHtml(latest.ticket_id)})`;
+        ? t('contact.banner_multi', `وصلت ${toArabicDigits(unseenTickets.length)} ردود جديدة من مطوّر مُحَاسَبَتِي`, { n: toArabicDigits(unseenTickets.length) })
+        : t('contact.banner_single', `ردّ مطوّر مُحَاسَبَتِي على رسالتك (${latest.ticket_id})`, { id: latest.ticket_id });
 
     banner.innerHTML = `
       <div class="web-reply-toast-body">
-        <strong>🔔 ${countText}</strong>
+        <strong>🔔 ${escapeHtml(countText)}</strong>
         <p>${escapeHtml(String(latest.admin_reply || '').slice(0, 110))}${String(latest.admin_reply || '').length > 110 ? '...' : ''}</p>
       </div>
       <div class="web-reply-toast-actions">
-        <button type="button" class="btn btn-primary btn-sm" id="toastOpenRepliesBtn">عرض الرد</button>
-        <button type="button" class="web-reply-toast-close" id="toastDismissBtn" aria-label="إغلاق">✕</button>
+        <button type="button" class="btn btn-primary btn-sm" id="toastOpenRepliesBtn">${escapeHtml(t('contact.banner_open', 'عرض الرد'))}</button>
+        <button type="button" class="web-reply-toast-close" id="toastDismissBtn" aria-label="${escapeHtml(t('contact.banner_close', 'إغلاق'))}">✕</button>
       </div>
     `;
 
@@ -174,13 +182,16 @@
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
     const list = loadStoredTickets();
     let changed = false;
-    tickets.forEach((t) => {
-      if (t.admin_reply && !t.notifiedWeb) {
+    tickets.forEach((tItem) => {
+      if (tItem.admin_reply && !tItem.notifiedWeb) {
         try {
-          const notif = new Notification(`ردّ مطوّر مُحَاسَبَتِي (${t.ticket_id})`, {
-            body: String(t.admin_reply).slice(0, 140),
-            icon: 'assets/logo.png'
-          });
+          const notif = new Notification(
+            t('contact.notif_title', `ردّ مطوّر مُحَاسَبَتِي (${tItem.ticket_id})`, { id: tItem.ticket_id }),
+            {
+              body: String(tItem.admin_reply).slice(0, 140),
+              icon: 'assets/logo.png'
+            }
+          );
           notif.onclick = () => {
             window.focus();
             switchSupportTab('track');
@@ -188,7 +199,7 @@
             if (sec) sec.scrollIntoView({ behavior: 'smooth' });
           };
         } catch (_) {}
-        const idx = list.findIndex((x) => x.ticket_id === t.ticket_id);
+        const idx = list.findIndex((x) => x.ticket_id === tItem.ticket_id);
         if (idx >= 0) {
           list[idx].notifiedWeb = true;
           changed = true;
@@ -247,59 +258,59 @@
     if (!visibleTickets.length) {
       listEl.innerHTML =
         activeSubFilter === 'archived'
-          ? '<div class="ticket-empty-state">لا توجد رسائل في الأرشيف حالياً.</div>'
-          : `<div class="ticket-empty-state">لا توجد رسائل حالية هنا؛ يمكنك إرسال رسالة جديدة أو استيراد تذكرة سابقة برقمها بالأعلى (مثل <code>MH-XXXXXX</code>).</div>`;
+          ? `<div class="ticket-empty-state">${escapeHtml(t('contact.empty_archived', 'لا توجد رسائل في الأرشيف حالياً.'))}</div>`
+          : `<div class="ticket-empty-state">${t('contact.empty_active', 'لا توجد رسائل حالية هنا؛ يمكنك إرسال رسالة جديدة أو استيراد تذكرة سابقة برقمها بالأعلى (مثل <code>MH-XXXXXX</code>).')}</div>`;
       return;
     }
 
     listEl.innerHTML = visibleTickets
-      .map((t) => {
-        const isReplied = Boolean(t.admin_reply) && (t.status === 'replied' || t.status === 'archived');
+      .map((item) => {
+        const isReplied = Boolean(item.admin_reply) && (item.status === 'replied' || item.status === 'archived');
         return `
           <article class="ticket-item">
             <div class="ticket-head">
               <div class="ticket-id-wrap">
-                <code class="ticket-code">${escapeHtml(t.ticket_id)}</code>
+                <code class="ticket-code" dir="ltr">${escapeHtml(item.ticket_id)}</code>
                 <span class="ticket-status-badge ${isReplied ? 'status-replied' : 'status-open'}">
-                  ${isReplied ? 'تم الرد من المطوّر ✓' : 'قيد المراجعة'}
+                  ${escapeHtml(isReplied ? t('contact.status_replied', 'تم الرد من المطوّر ✓') : t('contact.status_open', 'قيد المراجعة'))}
                 </span>
-                ${t.archived ? '<span class="ticket-source-pill">مؤرشفة</span>' : ''}
+                ${item.archived ? `<span class="ticket-source-pill">${escapeHtml(t('contact.status_archived', 'مؤرشفة'))}</span>` : ''}
               </div>
-              <span class="ticket-date">${escapeHtml(formatDate(t.created_at))}</span>
+              <span class="ticket-date">${escapeHtml(formatDate(item.created_at))}</span>
             </div>
 
             <div class="ticket-meta-row">
-              <strong>${escapeHtml(t.name)}</strong>
-              <span>• ${escapeHtml(t.category || 'استفسار عام')}</span>
-              ${t.app_version ? `<span>• الإصدار: ${escapeHtml(t.app_version)}</span>` : ''}
+              <strong>${escapeHtml(item.name)}</strong>
+              <span>• ${escapeHtml(item.category || 'استفسار عام')}</span>
+              ${item.app_version ? `<span>• ${escapeHtml(t('contact.ver_inline', `الإصدار: ${item.app_version}`, { ver: item.app_version }))}</span>` : ''}
             </div>
 
-            <p class="ticket-message-text">${escapeHtml(t.message)}</p>
+            <p class="ticket-message-text">${escapeHtml(item.message)}</p>
 
             ${
               isReplied
                 ? `
               <div class="ticket-reply-box">
                 <div class="ticket-reply-head">
-                  <strong>ردّ مطوّر مُحَاسَبَتِي</strong>
-                  <span>${escapeHtml(formatDate(t.replied_at))}</span>
+                  <strong>${escapeHtml(t('contact.reply_head', 'ردّ مطوّر مُحَاسَبَتِي'))}</strong>
+                  <span>${escapeHtml(formatDate(item.replied_at))}</span>
                 </div>
-                <p>${escapeHtml(t.admin_reply)}</p>
+                <p>${escapeHtml(item.admin_reply)}</p>
               </div>
             `
                 : `
               <div class="ticket-waiting-note">
-                سيظهر رد المطوّر هنا ويصلك تنبيه فوري عند فتح الموقع أو التطبيق.
+                ${escapeHtml(t('contact.waiting_note', 'سيظهر رد المطوّر هنا ويصلك تنبيه فوري عند فتح الموقع أو التطبيق.'))}
               </div>
             `
             }
 
             <div class="ticket-actions-bar">
-              <button type="button" class="btn btn-outline btn-sm web-archive-btn" data-ticket-id="${escapeHtml(t.ticket_id)}" data-next-archived="${!t.archived}">
-                ${t.archived ? 'استعادة من الأرشيف' : 'أرشفة'}
+              <button type="button" class="btn btn-outline btn-sm web-archive-btn" data-ticket-id="${escapeHtml(item.ticket_id)}" data-next-archived="${!item.archived}">
+                ${escapeHtml(item.archived ? t('contact.btn_restore', 'استعادة من الأرشيف') : t('contact.btn_archive', 'أرشفة'))}
               </button>
-              <button type="button" class="btn btn-danger-outline btn-sm web-delete-btn" data-ticket-id="${escapeHtml(t.ticket_id)}">
-                حذف
+              <button type="button" class="btn btn-danger-outline btn-sm web-delete-btn" data-ticket-id="${escapeHtml(item.ticket_id)}">
+                ${escapeHtml(t('contact.btn_delete', 'حذف'))}
               </button>
             </div>
           </article>
@@ -319,7 +330,7 @@
     listEl.querySelectorAll('.web-delete-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const tid = btn.getAttribute('data-ticket-id');
-        if (!window.confirm(`هل تريد حذف الرسالة ${tid} من هذا المتصفح؟`)) return;
+        if (!window.confirm(t('contact.confirm_delete', `هل تريد حذف الرسالة ${tid} من هذا المتصفح؟`, { id: tid }))) return;
         deleteLocalTicket(tid);
         renderTicketsList();
       });
@@ -327,23 +338,24 @@
   }
 
   function switchSupportTab(tabName) {
+    activeSupportTab = tabName === 'track' ? 'track' : 'new';
     const newPanel = document.getElementById('supportTabNew');
     const trackPanel = document.getElementById('supportTabTrack');
     const btns = document.querySelectorAll('.support-tab-btn');
 
     btns.forEach((b) => {
-      const active = b.getAttribute('data-support-tab') === tabName;
+      const active = b.getAttribute('data-support-tab') === activeSupportTab;
       b.classList.toggle('active', active);
       b.setAttribute('aria-selected', String(active));
     });
 
-    if (newPanel) newPanel.style.display = tabName === 'new' ? 'block' : 'none';
-    if (trackPanel) trackPanel.style.display = tabName === 'track' ? 'block' : 'none';
+    if (newPanel) newPanel.style.display = activeSupportTab === 'new' ? 'block' : 'none';
+    if (trackPanel) trackPanel.style.display = activeSupportTab === 'track' ? 'block' : 'none';
 
-    if (tabName === 'track') {
+    if (activeSupportTab === 'track') {
       markAllWebRepliesSeen();
       renderTicketsList();
-      const storedIds = loadStoredTickets().filter((t) => !t.local_only).map((t) => t.ticket_id);
+      const storedIds = loadStoredTickets().filter((x) => !x.local_only).map((x) => x.ticket_id);
       if (storedIds.length && isApiConfigured()) {
         syncTicketsFromServer(storedIds, false)
           .then(() => {
@@ -359,23 +371,27 @@
     const container = document.getElementById('contactContainer');
     if (!container) return;
 
+    const isNewActive = activeSupportTab === 'new';
+    const isArcActive = activeSubFilter === 'archived';
+    const prevVerVal = document.getElementById('contactVersion')?.value || 'Muhasabati-v1.4.4';
+
     container.className = 'contact-grid';
     container.innerHTML = `
       <div class="contact-form-card">
-        <div class="support-tabs" role="tablist" aria-label="مركز التواصل والتذاكر">
-          <button type="button" class="support-tab-btn active" role="tab" aria-selected="true" data-support-tab="new">
-            ✉ إرسال رسالة جديدة
+        <div class="support-tabs" role="tablist" aria-label="${escapeHtml(t('contact.tabs_aria', 'مركز التواصل والتذاكر'))}">
+          <button type="button" class="support-tab-btn${isNewActive ? ' active' : ''}" role="tab" aria-selected="${isNewActive}" data-support-tab="new">
+            ${escapeHtml(t('contact.tab_new', '✉ إرسال رسالة جديدة'))}
           </button>
-          <button type="button" class="support-tab-btn" role="tab" aria-selected="false" data-support-tab="track">
-            💬 متابعة ردود المطوّر
-            <span class="tab-reply-count" id="webRepliesBadge" style="display:none;">٠</span>
+          <button type="button" class="support-tab-btn${!isNewActive ? ' active' : ''}" role="tab" aria-selected="${!isNewActive}" data-support-tab="track">
+            ${escapeHtml(t('contact.tab_track', '💬 متابعة ردود المطوّر'))}
+            <span class="tab-reply-count" id="webRepliesBadge" style="display:none;">${fmtNum(0)}</span>
           </button>
         </div>
 
-        <div id="supportTabNew" role="tabpanel">
+        <div id="supportTabNew" role="tabpanel" style="display:${isNewActive ? 'block' : 'none'};">
           <div class="contact-card-head">
-            <h3>أرسل رسالتك مباشرة من داخل الموقع</h3>
-            <p>تصل رسالتك للمطوّر فوراً برقم متابعة خاص بك، ويظهر الرد هنا مع تنبيه فوري بمجرد ردّ المطوّر دون الحاجة لمغادرة الموقع.</p>
+            <h3>${escapeHtml(t('contact.card_new_title', 'أرسل رسالتك مباشرة من داخل الموقع'))}</h3>
+            <p>${escapeHtml(t('contact.card_new_sub', 'تصل رسالتك للمطوّر فوراً برقم متابعة خاص بك، ويظهر الرد هنا مع تنبيه فوري بمجرد ردّ المطوّر دون الحاجة لمغادرة الموقع.'))}</p>
           </div>
 
           <form id="muhasabatiContactForm" class="contact-form" novalidate>
@@ -383,40 +399,40 @@
 
             <div class="form-row-2">
               <div class="form-field">
-                <label for="contactName">الاسم *</label>
-                <input type="text" id="contactName" name="name" placeholder="مثال: أحمد محمد" required autocomplete="name">
+                <label for="contactName">${escapeHtml(t('contact.name_label', 'الاسم *'))}</label>
+                <input type="text" id="contactName" name="name" placeholder="${escapeHtml(t('contact.name_placeholder', 'مثال: أحمد محمد'))}" required autocomplete="name">
               </div>
 
               <div class="form-field">
-                <label for="contactType">نوع الرسالة *</label>
+                <label for="contactType">${escapeHtml(t('contact.type_label', 'نوع الرسالة *'))}</label>
                 <select id="contactType" name="category">
-                  <option value="اقتراح ميزة جديدة">✨ اقتراح ميزة جديدة</option>
-                  <option value="الإبلاغ عن مشكلة تقنية">🐞 الإبلاغ عن مشكلة تقنية</option>
-                  <option value="استفسار عام">💬 استفسار عام</option>
-                  <option value="تقييم وكلمة تشجيع">🌟 تقييم وكلمة تشجيع</option>
+                  <option value="اقتراح ميزة جديدة">${escapeHtml(t('contact.cat_feature', '✨ اقتراح ميزة جديدة'))}</option>
+                  <option value="الإبلاغ عن مشكلة تقنية">${escapeHtml(t('contact.cat_bug', '🐞 الإبلاغ عن مشكلة تقنية'))}</option>
+                  <option value="استفسار عام">${escapeHtml(t('contact.cat_general', '💬 استفسار عام'))}</option>
+                  <option value="تقييم وكلمة تشجيع">${escapeHtml(t('contact.cat_review', '🌟 تقييم وكلمة تشجيع'))}</option>
                 </select>
               </div>
             </div>
 
             <div class="form-field">
               <div class="contact-method-header">
-                <label for="contactChannelInput" id="contactChannelLabel">البريد الإلكتروني للرد *</label>
-                <div class="contact-method-toggle" role="group" aria-label="اختر وسيلة التواصل للرد">
-                  <button type="button" class="contact-method-btn active" data-contact-method="email">✉ البريد الإلكتروني</button>
-                  <button type="button" class="contact-method-btn" data-contact-method="phone">📱 رقم الهاتف</button>
+                <label for="contactChannelInput" id="contactChannelLabel">${escapeHtml(t('contact.channel_email_label', 'البريد الإلكتروني للرد *'))}</label>
+                <div class="contact-method-toggle" role="group" aria-label="${escapeHtml(t('contact.method_group_aria', 'اختر وسيلة التواصل للرد'))}">
+                  <button type="button" class="contact-method-btn active" data-contact-method="email">${escapeHtml(t('contact.method_email_btn', '✉ البريد الإلكتروني'))}</button>
+                  <button type="button" class="contact-method-btn" data-contact-method="phone">${escapeHtml(t('contact.method_phone_btn', '📱 رقم الهاتف'))}</button>
                 </div>
               </div>
               <input type="email" id="contactChannelInput" name="contact_value" placeholder="name@example.com" dir="ltr" autocomplete="email" required>
             </div>
 
             <div class="form-field">
-              <label for="contactVersion">إصدار التطبيق (اختياري)</label>
-              <input type="text" id="contactVersion" name="app_version" placeholder="مثال: Muhasabati-v1.4.4" dir="ltr" value="Muhasabati-v1.4.4">
+              <label for="contactVersion">${escapeHtml(t('contact.ver_label', 'إصدار التطبيق (اختياري)'))}</label>
+              <input type="text" id="contactVersion" name="app_version" placeholder="${escapeHtml(t('contact.ver_placeholder', 'مثال: Muhasabati-v1.4.4'))}" dir="ltr" value="${escapeHtml(prevVerVal)}">
             </div>
 
             <div class="form-field">
-              <label for="contactMessage">تفاصيل الرسالة *</label>
-              <textarea id="contactMessage" name="message" rows="5" placeholder="اكتب اقتراحك أو تفاصيل المشكلة بوضوح..." required></textarea>
+              <label for="contactMessage">${escapeHtml(t('contact.msg_label', 'تفاصيل الرسالة *'))}</label>
+              <textarea id="contactMessage" name="message" rows="5" placeholder="${escapeHtml(t('contact.msg_placeholder', 'اكتب اقتراحك أو تفاصيل المشكلة بوضوح...'))}" required></textarea>
             </div>
 
             <div id="contactFormStatus" class="form-status-box" role="status" aria-live="polite" style="display:none;"></div>
@@ -427,30 +443,30 @@
                   <line x1="22" y1="2" x2="11" y2="13"/>
                   <polygon points="22 2 15 22 11 13 2 9 22 2"/>
                 </svg>
-                <span>إرسال الرسالة الآن</span>
+                <span>${escapeHtml(t('contact.submit_btn', 'إرسال الرسالة الآن'))}</span>
               </button>
-              <span class="form-privacy-note">🔒 يتم الإرسال والتواصل بالكامل داخل الموقع بدون بريد خارجي.</span>
+              <span class="form-privacy-note">${escapeHtml(t('contact.privacy_note', '🔒 يتم الإرسال والتواصل بالكامل داخل الموقع بدون بريد خارجي.'))}</span>
             </div>
           </form>
         </div>
 
-        <div id="supportTabTrack" role="tabpanel" style="display:none;">
+        <div id="supportTabTrack" role="tabpanel" style="display:${!isNewActive ? 'block' : 'none'};">
           <div class="contact-card-head">
-            <h3>تذاكرك ومتابعة ردود المطوّر</h3>
-            <p>تُحدَّث الردود تلقائياً فور فتح الموقع؛ كما يمكنك البحث برقم تذكرة من هاتفك أو أرشفة وحذف الرسائل القديمة.</p>
+            <h3>${escapeHtml(t('contact.track_title', 'تذاكرك ومتابعة ردود المطوّر'))}</h3>
+            <p>${escapeHtml(t('contact.track_sub', 'تُحدَّث الردود تلقائياً فور فتح الموقع؛ كما يمكنك البحث برقم تذكرة من هاتفك أو أرشفة وحذف الرسائل القديمة.'))}</p>
           </div>
 
           <form id="ticketLookupForm" class="ticket-lookup-row">
-            <input type="text" id="ticketLookupInput" placeholder="أدخل رقم التذكرة مثال: MH-8K2P9Q" dir="ltr" required>
-            <button type="submit" class="btn btn-primary btn-sm" id="ticketLookupBtn">بحث وإضافة</button>
+            <input type="text" id="ticketLookupInput" placeholder="${escapeHtml(t('contact.lookup_placeholder', 'أدخل رقم التذكرة مثال: MH-8K2P9Q'))}" dir="ltr" required>
+            <button type="submit" class="btn btn-primary btn-sm" id="ticketLookupBtn">${escapeHtml(t('contact.lookup_btn', 'بحث وإضافة'))}</button>
           </form>
 
-          <div class="ticket-subtabs" role="tablist" aria-label="تصفية رسائلي">
-            <button type="button" class="ticket-subtab active" data-sub-filter="active">
-              الرسائل الحالية (<span id="webActiveTicketsCount">٠</span>)
+          <div class="ticket-subtabs" role="tablist" aria-label="${escapeHtml(t('contact.subtabs_aria', 'تصفية رسائلي'))}">
+            <button type="button" class="ticket-subtab${!isArcActive ? ' active' : ''}" data-sub-filter="active">
+              ${t('contact.subtab_active_html', `الرسائل الحالية (<span id="webActiveTicketsCount">${fmtNum(0)}</span>)`, { n: fmtNum(0) })}
             </button>
-            <button type="button" class="ticket-subtab" data-sub-filter="archived">
-              الأرشيف (<span id="webArchivedTicketsCount">٠</span>)
+            <button type="button" class="ticket-subtab${isArcActive ? ' active' : ''}" data-sub-filter="archived">
+              ${t('contact.subtab_archived_html', `الأرشيف (<span id="webArchivedTicketsCount">${fmtNum(0)}</span>)`, { n: fmtNum(0) })}
             </button>
           </div>
 
@@ -463,10 +479,10 @@
         <div class="contact-channel-card">
           <div class="channel-icon" aria-hidden="true">💬</div>
           <div class="channel-body">
-            <h4>نظام متابعة مباشر ثنائي الاتجاه</h4>
-            <p>كل رسالة تمنحك رقم متابعة خاصاً <code>MH-XXXXXX</code>، ويصلك إشعار فوري فور ردّ المطوّر عند فتح الموقع أو داخل تطبيق الأندرويد.</p>
+            <h4>${escapeHtml(t('contact.side1_title', 'نظام متابعة مباشر ثنائي الاتجاه'))}</h4>
+            <p>${t('contact.side1_desc', 'كل رسالة تمنحك رقم متابعة خاصاً <code>MH-XXXXXX</code>، ويصلك إشعار فوري فور ردّ المطوّر عند فتح الموقع أو داخل تطبيق الأندرويد.')}</p>
             <div class="channel-actions">
-              <button type="button" class="btn btn-outline btn-sm" data-open-support-tab="track">افتح متابعة الردود</button>
+              <button type="button" class="btn btn-outline btn-sm" data-open-support-tab="track">${escapeHtml(t('contact.side1_btn', 'افتح متابعة الردود'))}</button>
             </div>
           </div>
         </div>
@@ -474,18 +490,18 @@
         <div class="contact-channel-card">
           <div class="channel-icon" aria-hidden="true">⚙</div>
           <div class="channel-body">
-            <h4>مستودع الإصدارات الرسمية</h4>
-            <p>تابع جميع إصدارات التطبيق وتحديثاته وتفاصيل كل نسخة مباشرة عبر مستودع الإصدارات الرسمي.</p>
+            <h4>${escapeHtml(t('contact.side2_title', 'مستودع الإصدارات الرسمية'))}</h4>
+            <p>${escapeHtml(t('contact.side2_desc', 'تابع جميع إصدارات التطبيق وتحديثاته وتفاصيل كل نسخة مباشرة عبر مستودع الإصدارات الرسمي.'))}</p>
             <div class="channel-actions">
-              <a href="${REPO_RELEASES_URL}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">عرض الإصدارات</a>
+              <a href="${REPO_RELEASES_URL}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">${escapeHtml(t('contact.side2_btn', 'عرض الإصدارات'))}</a>
             </div>
           </div>
         </div>
 
         <div class="contact-channel-card contact-dua-card">
-          <h4>صدقة جارية ودعوة بظهر الغيب</h4>
-          <p>تطبيق «مُحَاسَبَتِي» عمل خيري مجاني بالكامل؛ مشاركتك للتطبيق مع أهلك وأصدقائك ومقترحاتك البنّاءة تساهم في وصوله لكل مسلم ومسلمة.</p>
-          <button type="button" class="btn btn-primary btn-sm" id="shareWebsiteBtn">مشاركة رابط الموقع الرسمي</button>
+          <h4>${escapeHtml(t('contact.side3_title', 'صدقة جارية ودعوة بظهر الغيب'))}</h4>
+          <p>${escapeHtml(t('contact.side3_desc', 'تطبيق «مُحَاسَبَتِي» عمل خيري مجاني بالكامل؛ مشاركتك للتطبيق مع أهلك وأصدقائك ومقترحاتك البنّاءة تساهم في وصوله لكل مسلم ومسلمة.'))}</p>
+          <button type="button" class="btn btn-primary btn-sm" id="shareWebsiteBtn">${escapeHtml(t('contact.side3_btn', 'مشاركة رابط الموقع الرسمي'))}</button>
         </div>
       </aside>
     `;
@@ -504,18 +520,21 @@
       });
     });
 
-    document.addEventListener('click', (e) => {
-      const opener = e.target.closest('[data-open-support-tab]');
-      if (opener) {
-        switchSupportTab(opener.getAttribute('data-open-support-tab') || 'track');
-      }
-      const suggestBtn = e.target.closest('#roadmapSuggestBtn');
-      if (suggestBtn) {
-        switchSupportTab('new');
-        const selectEl = document.getElementById('contactType');
-        if (selectEl) selectEl.value = 'اقتراح ميزة جديدة';
-      }
-    });
+    if (!globalClickBound) {
+      globalClickBound = true;
+      document.addEventListener('click', (e) => {
+        const opener = e.target.closest('[data-open-support-tab]');
+        if (opener) {
+          switchSupportTab(opener.getAttribute('data-open-support-tab') || 'track');
+        }
+        const suggestBtn = e.target.closest('#roadmapSuggestBtn');
+        if (suggestBtn) {
+          switchSupportTab('new');
+          const selectEl = document.getElementById('contactType');
+          if (selectEl) selectEl.value = 'اقتراح ميزة جديدة';
+        }
+      });
+    }
 
     const verInput = document.getElementById('contactVersion');
     if (verInput) {
@@ -527,17 +546,18 @@
     const shareBtn = document.getElementById('shareWebsiteBtn');
     if (shareBtn) {
       shareBtn.addEventListener('click', async () => {
-        const shareText = 'جرّب تطبيق «مُحَاسَبَتِي» — تطبيق إسلامي شامل ومجاني ١٠٠٪ بدون إعلانات ويعمل أوفلاين بالكامل:';
+        const shareText = t('contact.share_site_text', 'جرّب تطبيق «مُحَاسَبَتِي» — تطبيق إسلامي شامل ومجاني ١٠٠٪ بدون إعلانات ويعمل أوفلاين بالكامل:');
+        const shareUrl = getSiteShareUrl();
         if (navigator.share) {
           try {
-            await navigator.share({ title: 'تطبيق مُحَاسَبَتِي', text: shareText, url: OFFICIAL_SITE_URL });
+            await navigator.share({ title: t('main.share_title', 'تطبيق مُحَاسَبَتِي'), text: shareText, url: shareUrl });
             return;
           } catch (_) {}
         }
         try {
-          await navigator.clipboard.writeText(`${shareText}\n${OFFICIAL_SITE_URL}`);
+          await navigator.clipboard.writeText(`${shareText}\n${shareUrl}`);
           const orig = shareBtn.textContent;
-          shareBtn.textContent = 'تم نسخ رابط الموقع ✓';
+          shareBtn.textContent = t('contact.side3_copied', 'تم نسخ رابط الموقع ✓');
           setTimeout(() => {
             shareBtn.textContent = orig;
           }, 2200);
@@ -554,12 +574,12 @@
         container.querySelectorAll('[data-contact-method]').forEach((b) => b.classList.toggle('active', b === btn));
         if (methodLabel && methodInput) {
           if (selectedContactMethod === 'phone') {
-            methodLabel.textContent = 'رقم الهاتف / واتساب للرد *';
+            methodLabel.textContent = t('contact.channel_phone_label', 'رقم الهاتف / واتساب للرد *');
             methodInput.type = 'tel';
             methodInput.placeholder = '+2010XXXXXXXX';
             methodInput.autocomplete = 'tel';
           } else {
-            methodLabel.textContent = 'البريد الإلكتروني للرد *';
+            methodLabel.textContent = t('contact.channel_email_label', 'البريد الإلكتروني للرد *');
             methodInput.type = 'email';
             methodInput.placeholder = 'name@example.com';
             methodInput.autocomplete = 'email';
@@ -591,23 +611,23 @@
             'contactFormStatus',
             'error',
             selectedContactMethod === 'phone'
-              ? 'يرجى كتابة الاسم ورقم الهاتف وتفاصيل الرسالة قبل الإرسال.'
-              : 'يرجى كتابة الاسم والبريد الإلكتروني وتفاصيل الرسالة قبل الإرسال.'
+              ? escapeHtml(t('contact.err_missing_phone', 'يرجى كتابة الاسم ورقم الهاتف وتفاصيل الرسالة قبل الإرسال.'))
+              : escapeHtml(t('contact.err_missing_email', 'يرجى كتابة الاسم والبريد الإلكتروني وتفاصيل الرسالة قبل الإرسال.'))
           );
           return;
         }
         if (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) {
-          showStatus('contactFormStatus', 'error', 'يرجى إدخال بريد إلكتروني صحيح.');
+          showStatus('contactFormStatus', 'error', escapeHtml(t('contact.err_bad_email', 'يرجى إدخال بريد إلكتروني صحيح.')));
           return;
         }
         if (contactPhone && contactPhone.replace(/[^0-9]/g, '').length < 7) {
-          showStatus('contactFormStatus', 'error', 'يرجى إدخال رقم هاتف صحيح (لا يقل عن ٧ أرقام).');
+          showStatus('contactFormStatus', 'error', escapeHtml(t('contact.err_bad_phone', 'يرجى إدخال رقم هاتف صحيح (لا يقل عن ٧ أرقام).')));
           return;
         }
 
         if (submitBtn) {
           submitBtn.disabled = true;
-          submitBtn.querySelector('span').textContent = 'جارٍ الإرسال...';
+          submitBtn.querySelector('span').textContent = t('contact.sending', 'جارٍ الإرسال...');
         }
 
         try {
@@ -647,13 +667,17 @@
 
           const canNotifyPrompt = 'Notification' in window && Notification.permission === 'default';
           const notifyBtnHtml = canNotifyPrompt
-            ? `<div style="margin-top:10px;"><button type="button" class="btn btn-outline btn-sm" id="enableWebNotifBtn">🔔 تفعيل إشعار المتصفح الفوري عند الرد</button></div>`
+            ? `<div style="margin-top:10px;"><button type="button" class="btn btn-outline btn-sm" id="enableWebNotifBtn">${escapeHtml(t('contact.notif_prompt', '🔔 تفعيل إشعار المتصفح الفوري عند الرد'))}</button></div>`
             : '';
 
           showStatus(
             'contactFormStatus',
             'success',
-            `تم إرسال رسالتك بنجاح إلى مطوّر مُحَاسَبَتِي! رقم متابعة التذكرة: <code class="inline-ticket-code">${escapeHtml(result.ticket_id)}</code> — ستتلقى إشعاراً تلقائياً فور الرد.${notifyBtnHtml}`
+            t(
+              'contact.success_sent',
+              'تم إرسال رسالتك بنجاح إلى مطوّر مُحَاسَبَتِي! رقم متابعة التذكرة: <code class="inline-ticket-code">{id}</code> — ستتلقى إشعاراً تلقائياً فور الرد.{extra}',
+              { id: escapeHtml(result.ticket_id), extra: notifyBtnHtml }
+            )
           );
 
           const notifBtn = document.getElementById('enableWebNotifBtn');
@@ -661,7 +685,9 @@
             notifBtn.addEventListener('click', async () => {
               try {
                 const perm = await Notification.requestPermission();
-                notifBtn.textContent = perm === 'granted' ? '✓ تم تفعيل إشعارات المتصفح' : 'لم يُمنح إذن الإشعارات';
+                notifBtn.textContent = perm === 'granted'
+                  ? t('contact.notif_enabled', '✓ تم تفعيل إشعارات المتصفح')
+                  : t('contact.notif_denied', 'لم يُمنح إذن الإشعارات');
                 notifBtn.disabled = true;
               } catch (_) {}
             });
@@ -673,12 +699,12 @@
           showStatus(
             'contactFormStatus',
             'error',
-            'تعذر الاتصال بخادم التذاكر مؤقتاً؛ يرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى.'
+            escapeHtml(t('contact.err_server', 'تعذّر الاتصال بخادم التذاكر مؤقتاً؛ يرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى.'))
           );
         } finally {
           if (submitBtn) {
             submitBtn.disabled = false;
-            submitBtn.querySelector('span').textContent = 'إرسال الرسالة الآن';
+            submitBtn.querySelector('span').textContent = t('contact.submit_btn', 'إرسال الرسالة الآن');
           }
         }
       });
@@ -694,38 +720,40 @@
           const found = await syncTicketsFromServer([rawCode], false);
           renderTicketsList();
           if (found.length) {
-            showStatus('ticketTrackStatus', 'success', `تم العثور على التذكرة <strong>${escapeHtml(rawCode)}</strong> وتحديث حالتها.`);
+            showStatus('ticketTrackStatus', 'success', t('contact.lookup_found', 'تم العثور على التذكرة <strong>{id}</strong> وتحديث حالتها.', { id: escapeHtml(rawCode) }));
           } else {
-            showStatus('ticketTrackStatus', 'error', `لم يُعثر على تذكرة بالرقم ${escapeHtml(rawCode)}.`);
+            showStatus('ticketTrackStatus', 'error', t('contact.lookup_not_found', 'لم يُعثر على تذكرة بالرقم {id}.', { id: escapeHtml(rawCode) }));
           }
         } catch (_) {
-          showStatus('ticketTrackStatus', 'error', 'تعذر التحقق من التذكرة حالياً.');
+          showStatus('ticketTrackStatus', 'error', escapeHtml(t('contact.err_lookup', 'تعذّر التحقق من التذكرة حالياً.')));
         }
       });
     }
 
     renderTicketsList();
 
-    // فحص تلقائي فوري عند فتح الموقع + استطلاع دوري كل 30 ثانية بدون تدخل المستخدم
     const runAutoSync = () => {
-      const ids = loadStoredTickets().filter((t) => !t.local_only).map((t) => t.ticket_id);
+      const ids = loadStoredTickets().filter((x) => !x.local_only).map((x) => x.ticket_id);
       if (!ids.length || !isApiConfigured()) return;
       syncTicketsFromServer(ids, true)
         .then(() => renderTicketsList())
         .catch(() => {});
     };
 
-    const existingUnseen = loadStoredTickets().filter((t) => t.admin_reply && !t.seenReply && !t.archived);
+    const existingUnseen = loadStoredTickets().filter((x) => x.admin_reply && !x.seenReply && !x.archived);
     if (existingUnseen.length) {
       showFloatingReplyBanner(existingUnseen);
     }
-    runAutoSync();
-
-    if (autoPollTimer) clearInterval(autoPollTimer);
-    autoPollTimer = setInterval(() => {
-      if (!document.hidden) runAutoSync();
-    }, 30000);
+    if (!autoPollTimer) {
+      runAutoSync();
+      autoPollTimer = setInterval(() => {
+        if (!document.hidden) runAutoSync();
+      }, 30000);
+    }
   }
 
   document.addEventListener('DOMContentLoaded', mountContactSection);
+  window.addEventListener('muhasabati:langchange', () => {
+    mountContactSection();
+  });
 })();

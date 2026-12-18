@@ -617,6 +617,52 @@
   let activeSubTab = 'screens';
   let allScreenshotsFlat = [];
   let lightboxIndex = 0;
+  let lightboxBound = false;
+
+  const i18n = () => window.MuhasabatiI18n;
+  const t = (key, arFallback, vars) => (i18n() ? i18n().t(key, arFallback, vars) : arFallback);
+  const fmtNum = (n) => (i18n() ? i18n().formatNumber(n) : Number(n).toLocaleString('ar-EG'));
+
+  function getLocalizedRanks() {
+    const en = i18n() && i18n().isEn() ? i18n().getEnData() : null;
+    if (!en || !Array.isArray(en.ranks)) return RANKS;
+    return RANKS.map((r, i) => {
+      const tr = en.ranks[i];
+      if (!tr) return r;
+      return {
+        ...r,
+        name: tr.name || r.name,
+        female: tr.female || r.female,
+        level: String(i + 1),
+        stepPts: tr.stepPts || r.stepPts,
+        desc: tr.desc || r.desc
+      };
+    });
+  }
+
+  function getLocalizedPillars() {
+    const en = i18n() && i18n().isEn() ? i18n().getEnData() : null;
+    if (!en || !en.pillars) return PILLARS;
+    return PILLARS.map((p) => {
+      const tr = en.pillars[p.id];
+      if (!tr) return p;
+      return {
+        ...p,
+        tabLabel: tr.tabLabel || p.tabLabel,
+        badge: tr.badge || p.badge,
+        title: tr.title || p.title,
+        subtitle: tr.subtitle || p.subtitle,
+        features: (p.features || []).map((f, i) => {
+          const tf = tr.features && tr.features[i];
+          return tf ? { title: tf.title || f.title, desc: tf.desc || f.desc } : f;
+        }),
+        screenshots: (p.screenshots || []).map((s) => {
+          const ts = tr.shots && tr.shots[s.code];
+          return ts ? { ...s, title: ts.title || s.title, caption: ts.caption || s.caption } : s;
+        })
+      };
+    });
+  }
 
   function escapeHtml(str) {
     return String(str || '')
@@ -628,7 +674,7 @@
 
   function buildFlatScreenshots() {
     allScreenshotsFlat = [];
-    PILLARS.forEach((p, pIdx) => {
+    getLocalizedPillars().forEach((p, pIdx) => {
       (p.screenshots || []).forEach((s) => {
         allScreenshotsFlat.push({
           ...s,
@@ -640,15 +686,21 @@
   }
 
   function renderRanksStrip() {
-    const defaultRank = RANKS[4]; // الخاشع كنموذج وسطي بارز
+    const ranks = getLocalizedRanks();
+    const defaultRank = ranks[4];
+    const inspTitle = t('features.rank_inspector_title', `المقام ${defaultRank.level}: ${defaultRank.name} / ${defaultRank.female}`, {
+      level: defaultRank.level,
+      name: defaultRank.name,
+      female: defaultRank.female
+    });
     return `
       <div class="ranks-showcase-box">
         <div class="ranks-showcase-head">
-          <h4>سُلّم المقامات الإيمانية العشرة في تطبيق محاسبتي</h4>
-          <span>حرّك المؤشر أو اضغط على أي شارة لاستعراض تفاصيل المقام</span>
+          <h4>${escapeHtml(t('features.ranks_title', 'سُلّم المقامات الإيمانية العشرة في تطبيق محاسبتي'))}</h4>
+          <span>${escapeHtml(t('features.ranks_hint', 'حرّك المؤشر أو اضغط على أي شارة لاستعراض تفاصيل المقام'))}</span>
         </div>
         <div class="ranks-grid" id="ranksInteractiveGrid">
-          ${RANKS.map(
+          ${ranks.map(
             (r, idx) => `
             <button
               type="button"
@@ -656,25 +708,25 @@
               data-rank-idx="${idx}"
               aria-pressed="${idx === 4}"
             >
-              <span class="rank-step-num">${r.level}</span>
+              <span class="rank-step-num">${escapeHtml(r.level)}</span>
               <span class="rank-emblem-wrap">
-                <img src="${r.img}" alt="شارة مقام ${r.name}" loading="lazy" decoding="async">
+                <img src="${r.img}" alt="${escapeHtml(t('features.rank_badge_alt', `شارة مقام ${r.name}`, { name: r.name }))}" loading="lazy" decoding="async">
               </span>
-              <strong>${r.name}</strong>
-              <small>${r.female}</small>
+              <strong>${escapeHtml(r.name)}</strong>
+              <small>${escapeHtml(r.female)}</small>
             </button>
           `
           ).join('')}
         </div>
 
         <div class="rank-inspector-banner" id="rankInspectorBanner" aria-live="polite">
-          <img src="${defaultRank.img}" alt="شارة ${defaultRank.name}" class="rank-inspector-img" id="rankInspectorImg" loading="lazy" decoding="async">
+          <img src="${defaultRank.img}" alt="${escapeHtml(t('features.rank_badge_alt', `شارة ${defaultRank.name}`, { name: defaultRank.name }))}" class="rank-inspector-img" id="rankInspectorImg" loading="lazy" decoding="async">
           <div class="rank-inspector-info">
             <div class="rank-inspector-top">
-              <strong id="rankInspectorTitle">المقام ${defaultRank.level}: ${defaultRank.name} / ${defaultRank.female}</strong>
-              <span class="rank-inspector-pts" id="rankInspectorPts">${defaultRank.stepPts}</span>
+              <strong id="rankInspectorTitle">${escapeHtml(inspTitle)}</strong>
+              <span class="rank-inspector-pts" id="rankInspectorPts">${escapeHtml(defaultRank.stepPts)}</span>
             </div>
-            <p id="rankInspectorDesc">${defaultRank.desc}</p>
+            <p id="rankInspectorDesc">${escapeHtml(defaultRank.desc)}</p>
           </div>
         </div>
       </div>
@@ -685,6 +737,7 @@
     const grid = panel.querySelector('#ranksInteractiveGrid');
     if (!grid) return;
 
+    const ranks = getLocalizedRanks();
     const imgEl = panel.querySelector('#rankInspectorImg');
     const titleEl = panel.querySelector('#rankInspectorTitle');
     const ptsEl = panel.querySelector('#rankInspectorPts');
@@ -695,7 +748,7 @@
     grid.querySelectorAll('.rank-showcase-item').forEach((card) => {
       const idx = Number(card.getAttribute('data-rank-idx') || 0);
       card.addEventListener('click', () => {
-        const r = RANKS[idx];
+        const r = ranks[idx];
         if (!r) return;
         grid.querySelectorAll('.rank-showcase-item').forEach((el) => {
           const isSel = el === card;
@@ -704,9 +757,15 @@
         });
         if (imgEl) {
           imgEl.src = r.img;
-          imgEl.alt = `شارة ${r.name}`;
+          imgEl.alt = t('features.rank_badge_alt', `شارة ${r.name}`, { name: r.name });
         }
-        if (titleEl) titleEl.textContent = `المقام ${r.level}: ${r.name} / ${r.female}`;
+        if (titleEl) {
+          titleEl.textContent = t('features.rank_inspector_title', `المقام ${r.level}: ${r.name} / ${r.female}`, {
+            level: r.level,
+            name: r.name,
+            female: r.female
+          });
+        }
         if (ptsEl) ptsEl.textContent = r.stepPts;
         if (descEl) descEl.textContent = r.desc;
       });
@@ -792,13 +851,13 @@
               decoding="async"
             >
             <div class="shot-placeholder">
-              <div class="shot-placeholder-badge">📸 لقطة شاشة ببيانات نموذجية</div>
+              <div class="shot-placeholder-badge">${escapeHtml(t('features.placeholder_badge', '📸 لقطة شاشة ببيانات نموذجية'))}</div>
               <strong>${escapeHtml(shot.title)}</strong>
               <p>${escapeHtml(shot.caption)}</p>
               <code class="shot-file-hint">${escapeHtml(shot.code)}.webp</code>
             </div>
-            <button type="button" class="shot-zoom-btn" data-open-lightbox="${flatIdx}" aria-label="تكبير لقطة ${escapeHtml(shot.title)}">
-              <span>🔍 تكبير المعاينة</span>
+            <button type="button" class="shot-zoom-btn" data-open-lightbox="${flatIdx}" aria-label="${escapeHtml(t('features.zoom_aria', `تكبير لقطة ${shot.title}`, { title: shot.title }))}">
+              <span>${escapeHtml(t('features.zoom_label', '🔍 تكبير المعاينة'))}</span>
             </button>
           </div>
         </div>
@@ -815,15 +874,16 @@
     const tabsWrap = document.getElementById('featureTabsBar');
     if (!panel || !tabsWrap) return;
 
-    const pillar = PILLARS[activePillarIndex];
+    const locPillars = getLocalizedPillars();
+    const pillar = locPillars[activePillarIndex];
     tabsWrap.querySelectorAll('.feature-tab-btn').forEach((btn, idx) => {
       const active = idx === activePillarIndex;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-selected', String(active));
     });
 
-    const prevIdx = (activePillarIndex - 1 + PILLARS.length) % PILLARS.length;
-    const nextIdx = (activePillarIndex + 1) % PILLARS.length;
+    const prevIdx = (activePillarIndex - 1 + locPillars.length) % locPillars.length;
+    const nextIdx = (activePillarIndex + 1) % locPillars.length;
     const shots = pillar.screenshots || [];
     const shotsCount = shots.length;
 
@@ -834,17 +894,21 @@
       })
       .join('');
 
-    const shotsCountLabel = shotsCount === 1
-      ? 'لقطة واحدة'
-      : shotsCount === 2
-        ? 'لقطتان'
-        : shotsCount <= 10
-          ? `${shotsCount.toLocaleString('ar-EG')} لقطات`
-          : `${shotsCount.toLocaleString('ar-EG')} لقطة`;
+    const shotsCountLabel = i18n() && i18n().isEn()
+      ? (shotsCount === 1
+          ? t('features.shot_1', '1 screenshot')
+          : t('features.shot_n', `${shotsCount} screenshots`, { n: shotsCount }))
+      : (shotsCount === 1
+          ? 'لقطة واحدة'
+          : shotsCount === 2
+            ? 'لقطتان'
+            : shotsCount <= 10
+              ? `${fmtNum(shotsCount)} لقطات`
+              : `${fmtNum(shotsCount)} لقطة`);
 
     const dotsHtml = shotsCount > 1
       ? `
-        <div class="shots-carousel-dots" id="shotsCarouselDots" aria-label="مؤشر الشاشات">
+        <div class="shots-carousel-dots" id="shotsCarouselDots" aria-label="${escapeHtml(t('features.dots_aria', 'مؤشر الشاشات'))}">
           ${shots
             .map(
               (s, i) =>
@@ -864,17 +928,17 @@
       <div class="pillar-tab-pane tab-pane-fade">
         <div class="pillar-shots-section shots-studio-stage">
           <div class="pillar-shots-head">
-            <span class="pillar-shots-title">📱 معاينة حقيقية من التطبيق (${shotsCountLabel})</span>
+            <span class="pillar-shots-title">${escapeHtml(t('features.preview_title', `📱 معاينة حقيقية من التطبيق (${shotsCountLabel})`, { label: shotsCountLabel }))}</span>
             <div class="pillar-shots-meta">
-              ${shotsCount > 1 ? `<span class="shots-pos-badge" id="shotsPosBadge">١ / ${shotsCount.toLocaleString('ar-EG')}</span>` : ''}
-              <span class="pillar-shots-hint">حرّك بالأسهم أو اضغط لتكبير أي شاشة</span>
+              ${shotsCount > 1 ? `<span class="shots-pos-badge" id="shotsPosBadge">${fmtNum(1)} / ${fmtNum(shotsCount)}</span>` : ''}
+              <span class="pillar-shots-hint">${escapeHtml(t('features.preview_hint', 'حرّك بالأسهم أو اضغط لتكبير أي شاشة'))}</span>
             </div>
           </div>
 
           <div class="shots-carousel-shell${shotsCount === 1 ? ' is-single' : ''}">
             ${
               shotsCount > 1
-                ? `<button type="button" class="carousel-arrow carousel-arrow-prev" id="carouselPrevBtn" aria-label="الشاشة السابقة" title="الشاشة السابقة">
+                ? `<button type="button" class="carousel-arrow carousel-arrow-prev" id="carouselPrevBtn" aria-label="${escapeHtml(t('features.prev_screen', 'الشاشة السابقة'))}" title="${escapeHtml(t('features.prev_screen', 'الشاشة السابقة'))}">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
                   </button>`
                 : ''
@@ -886,7 +950,7 @@
 
             ${
               shotsCount > 1
-                ? `<button type="button" class="carousel-arrow carousel-arrow-next" id="carouselNextBtn" aria-label="الشاشة التالية" title="الشاشة التالية">
+                ? `<button type="button" class="carousel-arrow carousel-arrow-next" id="carouselNextBtn" aria-label="${escapeHtml(t('features.next_screen', 'الشاشة التالية'))}" title="${escapeHtml(t('features.next_screen', 'الشاشة التالية'))}">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
                   </button>`
                 : ''
@@ -906,7 +970,7 @@
               (f, i) => `
             <article class="detail-feature-card" data-feature-idx="${i}" style="animation-delay:${Math.min(i * 55, 330)}ms">
               <div class="detail-feature-head">
-                <div class="detail-feature-num">${(i + 1).toLocaleString('ar-EG')}</div>
+                <div class="detail-feature-num">${fmtNum(i + 1)}</div>
                 <h4>${escapeHtml(f.title)}</h4>
               </div>
               <p>${escapeHtml(f.desc)}</p>
@@ -927,22 +991,22 @@
             <span class="pillar-panel-badge">${escapeHtml(pillar.badge)}</span>
           </div>
           <div class="pillar-panel-nav">
-            <button type="button" class="btn btn-outline btn-sm" id="prevPillarBtn" title="المحور السابق: ${escapeHtml(PILLARS[prevIdx].tabLabel)}">→ السابق</button>
-            <button type="button" class="btn btn-primary btn-sm" id="nextPillarBtn" title="المحور التالي: ${escapeHtml(PILLARS[nextIdx].tabLabel)}">التالي: ${escapeHtml(PILLARS[nextIdx].tabLabel)} ←</button>
+            <button type="button" class="btn btn-outline btn-sm" id="prevPillarBtn" title="${escapeHtml(t('features.prev_pillar_title', `المحور السابق: ${locPillars[prevIdx].tabLabel}`, { label: locPillars[prevIdx].tabLabel }))}">${escapeHtml(t('features.prev_pillar', '→ السابق'))}</button>
+            <button type="button" class="btn btn-primary btn-sm" id="nextPillarBtn" title="${escapeHtml(t('features.next_pillar_title', `المحور التالي: ${locPillars[nextIdx].tabLabel}`, { label: locPillars[nextIdx].tabLabel }))}">${escapeHtml(t('features.next_pillar', `التالي: ${locPillars[nextIdx].tabLabel} ←`, { label: locPillars[nextIdx].tabLabel }))}</button>
           </div>
         </div>
         <h3 class="pillar-panel-title">${escapeHtml(pillar.title)}</h3>
         <p class="pillar-panel-subtitle">${escapeHtml(pillar.subtitle)}</p>
 
-        <div class="pillar-subtabs-bar" id="pillarSubtabsBar" role="tablist" aria-label="عرض شاشات أو تفاصيل المحور">
+        <div class="pillar-subtabs-bar" id="pillarSubtabsBar" role="tablist" aria-label="${escapeHtml(t('features.subtabs_aria', 'عرض شاشات أو تفاصيل المحور'))}">
           <span class="subtab-sliding-pill" aria-hidden="true"></span>
           <button type="button" class="pillar-subtab-btn${isScreens ? ' active' : ''}" data-subtab="screens" role="tab" aria-selected="${isScreens}">
-            <span>📱 شاشات التطبيق</span>
-            <span class="subtab-count">${shotsCount.toLocaleString('ar-EG')}</span>
+            <span>${escapeHtml(t('features.tab_screens', '📱 شاشات التطبيق'))}</span>
+            <span class="subtab-count">${fmtNum(shotsCount)}</span>
           </button>
           <button type="button" class="pillar-subtab-btn${!isScreens ? ' active' : ''}" data-subtab="details" role="tab" aria-selected="${!isScreens}">
-            <span>✨ تفاصيل المميزات</span>
-            <span class="subtab-count">${featuresCount.toLocaleString('ar-EG')}</span>
+            <span>${escapeHtml(t('features.tab_details', '✨ تفاصيل المميزات'))}</span>
+            <span class="subtab-count">${fmtNum(featuresCount)}</span>
           </button>
         </div>
       </div>
@@ -998,7 +1062,7 @@
             dotsWrap.querySelectorAll('.carousel-dot').forEach((d, i) => d.classList.toggle('active', i === carouselIdx));
           }
           if (posBadge) {
-            posBadge.textContent = `${(carouselIdx + 1).toLocaleString('ar-EG')} / ${shotsCount.toLocaleString('ar-EG')}`;
+            posBadge.textContent = `${fmtNum(carouselIdx + 1)} / ${fmtNum(shotsCount)}`;
           }
         };
 
@@ -1201,7 +1265,7 @@
     if (titleEl) titleEl.textContent = `${item.pillarTitle} — ${item.title}`;
     if (captionEl) captionEl.textContent = item.caption;
     if (counterEl) {
-      counterEl.textContent = `${(lightboxIndex + 1).toLocaleString('ar-EG')} / ${allScreenshotsFlat.length.toLocaleString('ar-EG')}`;
+      counterEl.textContent = `${fmtNum(lightboxIndex + 1)} / ${fmtNum(allScreenshotsFlat.length)}`;
     }
 
     if (imgEl && placeholderEl) {
@@ -1228,7 +1292,7 @@
           imgEl.style.display = 'none';
           placeholderEl.style.display = 'flex';
           placeholderEl.innerHTML = `
-            <div class="shot-placeholder-badge">📸 لقطة جاهزة للإضافة</div>
+            <div class="shot-placeholder-badge">${escapeHtml(t('features.lightbox_ready_badge', '📸 لقطة جاهزة للإضافة'))}</div>
             <strong>${escapeHtml(item.title)}</strong>
             <p>${escapeHtml(item.caption)}</p>
             <code class="shot-file-hint">${escapeHtml(item.code)}.webp</code>
@@ -1256,32 +1320,73 @@
     document.body.style.overflow = '';
   }
 
+  function bindLightboxOnce() {
+    if (lightboxBound) return;
+    lightboxBound = true;
+    const closeBtn = document.getElementById('lightboxCloseBtn');
+    const prevBtn = document.getElementById('lightboxPrevBtn');
+    const nextBtn = document.getElementById('lightboxNextBtn');
+    const modal = document.getElementById('screenshotLightbox');
+
+    if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        lightboxIndex = (lightboxIndex - 1 + allScreenshotsFlat.length) % allScreenshotsFlat.length;
+        updateLightboxView(-1);
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        lightboxIndex = (lightboxIndex + 1) % allScreenshotsFlat.length;
+        updateLightboxView(1);
+      });
+    }
+    if (modal) {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeLightbox();
+      });
+    }
+    document.addEventListener('keydown', (e) => {
+      if (!modal || !modal.classList.contains('open')) return;
+      const isLtr = document.documentElement.getAttribute('dir') === 'ltr';
+      if (e.key === 'Escape') closeLightbox();
+      else if (e.key === (isLtr ? 'ArrowRight' : 'ArrowLeft')) {
+        lightboxIndex = (lightboxIndex + 1) % allScreenshotsFlat.length;
+        updateLightboxView(1);
+      } else if (e.key === (isLtr ? 'ArrowLeft' : 'ArrowRight')) {
+        lightboxIndex = (lightboxIndex - 1 + allScreenshotsFlat.length) % allScreenshotsFlat.length;
+        updateLightboxView(-1);
+      }
+    });
+  }
+
   function mountFeaturesEncyclopedia() {
     const container = document.getElementById('featuresContainer');
     if (!container) return;
 
+    const locPillars = getLocalizedPillars();
     buildFlatScreenshots();
     container.className = 'features-encyclopedia';
     container.innerHTML = `
       <div class="features-workspace">
-        <aside class="feature-sidebar" aria-label="قائمة أقسام ومميزات تطبيق محاسبتي">
+        <aside class="feature-sidebar" aria-label="${escapeHtml(t('features.sidebar_aria', 'قائمة أقسام ومميزات تطبيق محاسبتي'))}">
           <div class="feature-sidebar-head">
-            <strong>أقسام التطبيق</strong>
-            <span>${PILLARS.length.toLocaleString('ar-EG')} محوراً</span>
+            <strong>${escapeHtml(t('features.sidebar_title', 'أقسام التطبيق'))}</strong>
+            <span>${escapeHtml(t('features.sidebar_count', `${fmtNum(locPillars.length)} محوراً`, { n: fmtNum(locPillars.length) }))}</span>
           </div>
-          <div class="feature-tabs-bar" id="featureTabsBar" role="tablist" aria-label="أقسام مميزات محاسبتي">
-            ${PILLARS.map(
+          <div class="feature-tabs-bar" id="featureTabsBar" role="tablist" aria-label="${escapeHtml(t('features.sidebar_aria', 'أقسام مميزات محاسبتي'))}">
+            ${locPillars.map(
               (p, idx) => `
               <button
                 type="button"
-                class="feature-tab-btn${idx === 0 ? ' active' : ''}"
+                class="feature-tab-btn${idx === activePillarIndex ? ' active' : ''}"
                 role="tab"
-                aria-selected="${idx === 0}"
+                aria-selected="${idx === activePillarIndex}"
                 data-pillar-idx="${idx}"
               >
                 <span class="tab-icon-box" aria-hidden="true">${PILLAR_ICONS[p.id] || ''}</span>
                 <span class="tab-label-text">${escapeHtml(p.tabLabel)}</span>
-                <span class="tab-count-pill" title="عدد اللقطات">${(p.screenshots || []).length.toLocaleString('ar-EG')}</span>
+                <span class="tab-count-pill" title="${escapeHtml(t('features.shot_count_aria', 'عدد اللقطات'))}">${fmtNum((p.screenshots || []).length)}</span>
               </button>
             `
             ).join('')}
@@ -1317,42 +1422,7 @@
     });
 
     renderActivePillar();
-
-    // ربط أزرار الـ Lightbox
-    const closeBtn = document.getElementById('lightboxCloseBtn');
-    const prevBtn = document.getElementById('lightboxPrevBtn');
-    const nextBtn = document.getElementById('lightboxNextBtn');
-    const modal = document.getElementById('screenshotLightbox');
-
-    if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
-    if (prevBtn) {
-      prevBtn.addEventListener('click', () => {
-        lightboxIndex = (lightboxIndex - 1 + allScreenshotsFlat.length) % allScreenshotsFlat.length;
-        updateLightboxView(-1);
-      });
-    }
-    if (nextBtn) {
-      nextBtn.addEventListener('click', () => {
-        lightboxIndex = (lightboxIndex + 1) % allScreenshotsFlat.length;
-        updateLightboxView(1);
-      });
-    }
-    if (modal) {
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeLightbox();
-      });
-    }
-    document.addEventListener('keydown', (e) => {
-      if (!modal || !modal.classList.contains('open')) return;
-      if (e.key === 'Escape') closeLightbox();
-      else if (e.key === 'ArrowLeft') {
-        lightboxIndex = (lightboxIndex + 1) % allScreenshotsFlat.length;
-        updateLightboxView(1);
-      } else if (e.key === 'ArrowRight') {
-        lightboxIndex = (lightboxIndex - 1 + allScreenshotsFlat.length) % allScreenshotsFlat.length;
-        updateLightboxView(-1);
-      }
-    });
+    bindLightboxOnce();
   }
 
   function highlightFeature(pillarIdx, featureIdx) {
@@ -1370,9 +1440,18 @@
 
   window.MuhasabatiEncyclopedia = {
     pillars: PILLARS,
+    getLocalizedPillars,
     selectPillar,
     highlightFeature
   };
+
+  window.addEventListener('muhasabati:langchange', () => {
+    mountFeaturesEncyclopedia();
+    const modal = document.getElementById('screenshotLightbox');
+    if (modal && modal.classList.contains('open')) {
+      updateLightboxView(0);
+    }
+  });
 
   function scheduleRemainingScreenshotsWarmup() {
     const queue = [];
