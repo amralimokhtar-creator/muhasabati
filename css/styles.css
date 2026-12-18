@@ -5,7 +5,7 @@
 
 @font-face {
   font-family: 'Alexandria';
-  src: url('../assets/fonts/alexandria.ttf') format('truetype');
+  src: url('../assets/fonts/alexandria.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -13,7 +13,7 @@
 
 @font-face {
   font-family: 'JameelNoori';
-  src: url('../assets/fonts/jameel_noori_kasheeda.ttf') format('truetype');
+  src: url('../assets/fonts/jameel_noori_kasheeda.woff2') format('woff2');
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;
@@ -21,7 +21,7 @@
 
 @font-face {
   font-family: 'UthmaniQuran';
-  src: url('../assets/fonts/uthmani_quran.ttf') format('truetype');
+  src: url('../assets/fonts/uthmani_quran.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -29,7 +29,7 @@
 
 @font-face {
   font-family: 'Thuluth';
-  src: url('../assets/fonts/thuluth_font_regular.ttf') format('truetype');
+  src: url('../assets/fonts/thuluth_font_regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;

@@ -399,7 +399,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const heroImg = document.getElementById('heroRealShotImg');
   const heroAwaiting = document.getElementById('heroShotAwaiting');
   if (heroPhone && heroImg) {
-    const exts = ['png', 'webp', 'jpg', 'jpeg'];
+    const exts = ['webp', 'png', 'jpg', 'jpeg'];
     let loadToken = 0;
     let firstPaint = true;
 
@@ -409,6 +409,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const candidates = [];
       exts.forEach((ext) => candidates.push(`assets/screenshots/01-dashboard-top-${activeTheme}.${ext}`));
       exts.forEach((ext) => candidates.push(`assets/screenshots/01-dashboard-top.${ext}`));
+
+      const applyHeroUrl = (url) => {
+        heroImg.src = url;
+        heroImg.style.display = 'block';
+        if (heroAwaiting) heroAwaiting.style.display = 'none';
+        heroPhone.classList.add('has-hero-shot');
+      };
 
       let idx = 0;
       const tryNext = () => {
@@ -420,25 +427,35 @@ document.addEventListener('DOMContentLoaded', () => {
           return;
         }
         const url = candidates[idx++];
-        const probe = new Image();
-        probe.onload = () => {
-          if (token !== loadToken) return;
-          if (!firstPaint && !reducedMotion) {
-            heroPhone.classList.add('is-switching');
-            setTimeout(() => {
-              if (token !== loadToken) return;
-              heroImg.src = url;
-              heroImg.style.display = 'block';
-              if (heroAwaiting) heroAwaiting.style.display = 'none';
-              heroPhone.classList.add('has-hero-shot');
-              heroPhone.classList.remove('is-switching');
-            }, 150);
-          } else {
+
+        if (firstPaint) {
+          heroImg.decoding = 'async';
+          heroImg.fetchPriority = 'high';
+          heroImg.onload = () => {
+            if (token !== loadToken) return;
             firstPaint = false;
-            heroImg.src = url;
             heroImg.style.display = 'block';
             if (heroAwaiting) heroAwaiting.style.display = 'none';
             heroPhone.classList.add('has-hero-shot');
+          };
+          heroImg.onerror = tryNext;
+          heroImg.src = url;
+          return;
+        }
+
+        const probe = new Image();
+        probe.decoding = 'async';
+        probe.onload = () => {
+          if (token !== loadToken) return;
+          if (!reducedMotion) {
+            heroPhone.classList.add('is-switching');
+            setTimeout(() => {
+              if (token !== loadToken) return;
+              applyHeroUrl(url);
+              heroPhone.classList.remove('is-switching');
+            }, 140);
+          } else {
+            applyHeroUrl(url);
           }
         };
         probe.onerror = tryNext;
@@ -456,8 +473,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ── 12. تسجيل Service Worker لدعم PWA والأوفلاين على الويب بدون أخطاء محلياً ──
+  // ── 12. تسجيل Service Worker بعد اكتمال تحميل الصفحة حتى لا يزاحم الخطوط والصور الأساسية ──
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    const registerSw = () => navigator.serviceWorker.register('./sw.js').catch(() => {});
+    if (document.readyState === 'complete') {
+      registerSw();
+    } else {
+      window.addEventListener('load', registerSw, { once: true });
+    }
   }
 });

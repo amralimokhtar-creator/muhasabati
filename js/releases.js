@@ -687,9 +687,8 @@
       navBtn.setAttribute('target', '_blank');
       navBtn.setAttribute('rel', 'noopener');
     }
-    if (qrImg) {
-      const qrTarget = encodeURIComponent(apk.url);
-      qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&margin=4&data=${qrTarget}`;
+    if (qrImg && !qrImg.getAttribute('src')) {
+      qrImg.src = 'assets/qr-download.svg';
     }
 
     if (downloadsEl) {

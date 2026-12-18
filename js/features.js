@@ -65,31 +65,31 @@
       ],
       screenshots: [
         {
-          file: 'assets/screenshots/01-dashboard-top.png',
+          file: 'assets/screenshots/01-dashboard-top.webp',
           code: '01-dashboard-top',
           title: 'الواجهة الرئيسية والساعة الفلكية',
           caption: 'الساعة الدائرية، هلال رمضان، شريط منتصف الليل والقبلة والثلث الأخير، اختصارات الأقسام، ومواقيت الصلاة.'
         },
         {
-          file: 'assets/screenshots/02-dashboard-hub.png',
+          file: 'assets/screenshots/02-dashboard-hub.webp',
           code: '02-dashboard-hub',
           title: 'بوصلة يومك وبطاقة المقام',
           caption: 'بطاقات بوصلة يومك الأربع لمتابعة المصحف والأوراد ومحاسبتي والتحديات، وبطاقة مقامك الإيماني.'
         },
         {
-          file: 'assets/screenshots/02b-dashboard-qabas.png',
+          file: 'assets/screenshots/02b-dashboard-qabas.webp',
           code: '02b-dashboard-qabas',
           title: 'بطاقة قبس اليوم (آية وتدبّر)',
           caption: 'التقدّم نحو المقام التالي، وبطاقة قبس اليوم لعرض الآية بخط المصحف وتدبّرها وحديث اليوم.'
         },
         {
-          file: 'assets/screenshots/02c-rank-modal.png',
+          file: 'assets/screenshots/02c-rank-modal.webp',
           code: '02c-rank-modal',
           title: 'نافذة مقامك الإيماني وسُلّم المقامات',
           caption: 'أقرب ٣ أعمال ترفعك للمقام التالي مع عرض المقامات السابقة واللاحقة في السلّم الإيماني.'
         },
         {
-          file: 'assets/screenshots/02d-calendar-hijri.png',
+          file: 'assets/screenshots/02d-calendar-hijri.webp',
           code: '02d-calendar-hijri',
           title: 'التقويم الهجري والميلادي والمناسبات',
           caption: 'التقويم المزدوج بالهجري والميلادي مع إبراز المناسبات الإسلامية خلال الشهر.'
@@ -130,25 +130,25 @@
       ],
       screenshots: [
         {
-          file: 'assets/screenshots/03-accountability-daily.png',
+          file: 'assets/screenshots/03-accountability-daily.webp',
           code: '03-accountability-daily',
           title: 'جدول محاسبتي والصلوات الخمس',
           caption: 'شريط التاريخ الهجري والميلادي، نسبة إنجاز اليوم، مستوى التدرّج، نبض الفروض الخمسة، والفترات اليومية.'
         },
         {
-          file: 'assets/screenshots/04-accountability-analytics.png',
+          file: 'assets/screenshots/04-accountability-analytics.webp',
           code: '04-accountability-analytics',
           title: 'مؤشرات العبادة وجودة الفرائض',
           caption: 'تحليل التزام الفرائض والجماعة والرواتب والنوافل والأذكار والقرآن عبر اليوم والأسبوع والشهر والسنة.'
         },
         {
-          file: 'assets/screenshots/04b-accountability-pulse.png',
+          file: 'assets/screenshots/04b-accountability-pulse.webp',
           code: '04b-accountability-pulse',
           title: 'نبض الالتزام البياني الأسبوعي',
           caption: 'منحنى بياني يوضح تدرّج الالتزام اليومي على مدار الأسبوع لمتابعة الثبات والتطوّر.'
         },
         {
-          file: 'assets/screenshots/04c-tasbeeh-pulse.png',
+          file: 'assets/screenshots/04c-tasbeeh-pulse.webp',
           code: '04c-tasbeeh-pulse',
           title: 'نبض السبحة والإحصاء الشهري',
           caption: 'مخطط نشاط التسبيح اليومي والشهري، المتوسط اليومي، أعلى يوم، وسجل الأيام بالكامل.'
@@ -189,61 +189,61 @@
       ],
       screenshots: [
         {
-          file: 'assets/screenshots/05-quran-mushaf.jpg',
+          file: 'assets/screenshots/05-quran-mushaf.webp',
           code: '05-quran-mushaf',
           title: 'صفحة المصحف الشريف بهوية محاسبتي',
           caption: 'عرض صفحة المصحف بالرسم العثماني الملكي مع برواز السورة وفواصل الآيات ورقم الصفحة بالهوية الذهبية للتطبيق.'
         },
         {
-          file: 'assets/screenshots/06-quran-word-analysis.png',
+          file: 'assets/screenshots/06-quran-word-analysis.webp',
           code: '06-quran-word-analysis',
           title: 'المعنى والإعراب والقراءات والتلاوة',
           caption: 'نافذة الضغط المطوّل لاستماع الكلمة أو الآية، واستعراض المعنى، الإعراب، القراءات العشر، المواضع، والفواصل.'
         },
         {
-          file: 'assets/screenshots/06b-quran-tafsir.png',
+          file: 'assets/screenshots/06b-quran-tafsir.webp',
           code: '06b-quran-tafsir',
           title: 'موسوعة التفاسير المتعددة',
           caption: 'التنقل بين الآيات وعرض عدة كتب تفسير مرتّبة حسب اختيارك (الميسر، الشعراوي، المختصر، وغيرها).'
         },
         {
-          file: 'assets/screenshots/07-quran-surah-info.png',
+          file: 'assets/screenshots/07-quran-surah-info.webp',
           code: '07-quran-surah-info',
           title: 'بطاقة معلومات ومحاور السورة',
           caption: 'نوع السورة، عدد الآيات والكلمات والحروف، سبب التسمية، والمقصد العام ومحاور السورة.'
         },
         {
-          file: 'assets/screenshots/07b-quran-khatmat.png',
+          file: 'assets/screenshots/07b-quran-khatmat.webp',
           code: '07b-quran-khatmat',
           title: 'إدارة الختمات ومتابعة الورد',
           caption: 'متابعة عدة ختمات بالتوازي (ختمة ورد قرآني وختمة تفسير) مع رصد الصفحات المتبقية والالتزام.'
         },
         {
-          file: 'assets/screenshots/07c-quran-tajweed-topics.png',
+          file: 'assets/screenshots/07c-quran-tajweed-topics.webp',
           code: '07c-quran-tajweed-topics',
           title: 'التجويد والمتشابهات والتفصيل الموضوعي',
           caption: 'تفعيل اختياري لألوان التجويد، استعراض متشابهات الصفحة، ومحاور التفسير الموضوعي للسورة.'
         },
         {
-          file: 'assets/screenshots/07d-quran-settings.png',
+          file: 'assets/screenshots/07d-quran-settings.webp',
           code: '07d-quran-settings',
           title: 'إعدادات المصحف والمعاينة الفورية',
           caption: 'اختيار الروايات، لون خلفية الورق، نمط العرض الورقي أو التدبّر، لغة الأرقام، والمعاينة المباشرة.'
         },
         {
-          file: 'assets/screenshots/07e-quran-frames.png',
+          file: 'assets/screenshots/07e-quran-frames.webp',
           code: '07e-quran-frames',
           title: 'تشكيلة براويز السور والصفحات (١٢ طرازاً)',
           caption: 'تخصيص الطقم كاملاً أو اختيار برواز السورة ورقم الصفحة بشكل مستقل من بين ١٢ تصميماً إسلامياً.'
         },
         {
-          file: 'assets/screenshots/07f-quran-ayah-styles.png',
+          file: 'assets/screenshots/07f-quran-ayah-styles.webp',
           code: '07f-quran-ayah-styles',
           title: 'أشكال فواصل الآيات (١٢ تصميماً)',
           caption: 'تصاميم تراثية متنوعة لشارة رقم الآية تتناغم مع براويز المصحف المختارة.'
         },
         {
-          file: 'assets/screenshots/07g-quran-audio-downloads.png',
+          file: 'assets/screenshots/07g-quran-audio-downloads.webp',
           code: '07g-quran-audio-downloads',
           title: 'إدارة الختمة وتحميلات التلاوة أوفلاين',
           caption: 'تحميل صفحة حالية أو سورة كاملة أو المصحف كاملاً بالصوت للاستماع بدون إنترنت مع إدارة المساحة.'
@@ -284,19 +284,19 @@
       ],
       screenshots: [
         {
-          file: 'assets/screenshots/08-awrad-today.png',
+          file: 'assets/screenshots/08-awrad-today.webp',
           code: '08-awrad-today',
           title: 'الأوراد الشاملة ووردي اليوم',
           caption: 'البطاقة القيادية لمتابعة الخطوات، القوالب الجاهزة، وملخص الورد المفعّل ونطاق القرآن المربوط بالختمة.'
         },
         {
-          file: 'assets/screenshots/09-awrad-session.png',
+          file: 'assets/screenshots/09-awrad-session.webp',
           code: '09-awrad-session',
           title: 'جلسة الورد الإرشادية والسور المأثورة',
           caption: 'تتبع ورد التلاوة اليومي بالأرباع أو الصفحات أو الأجزاء مع الفتح المباشر في المصحف والسور المأثورة.'
         },
         {
-          file: 'assets/screenshots/09b-awrad-builder.png',
+          file: 'assets/screenshots/09b-awrad-builder.webp',
           code: '09b-awrad-builder',
           title: 'منشئ الورد الشخصي المخصّص',
           caption: 'تسمية الورد واختيار أركانه الخمسة وهدف القرآن اليومي مع حساب المدة المتوقعة للختم تلقائياً.'
@@ -333,19 +333,19 @@
       ],
       screenshots: [
         {
-          file: 'assets/screenshots/10-hadith-hub.png',
+          file: 'assets/screenshots/10-hadith-hub.webp',
           code: '10-hadith-hub',
           title: 'موسوعة الحديث والسيرة النبوية',
           caption: 'حديث اليوم بتلوين كلام النبي ﷺ، بطاقة السيرة النبوية، صحيح البخاري ومسلم، والأربعون النووية.'
         },
         {
-          file: 'assets/screenshots/11-hadith-search.png',
+          file: 'assets/screenshots/11-hadith-search.webp',
           code: '11-hadith-search',
           title: 'البحث الفوري في الصحيحين (١٤,٧٣٦ حديثاً)',
           caption: 'بحث مباشر في صحيحي البخاري ومسلم بالكلمات أو أرقام الأحاديث والكتب أوفلاين بالكامل.'
         },
         {
-          file: 'assets/screenshots/11b-seerah-journey.png',
+          file: 'assets/screenshots/11b-seerah-journey.webp',
           code: '11b-seerah-journey',
           title: 'رحلة السيرة النبوية الشريفة (٣٢ محطة)',
           caption: 'تتبّع محطات السيرة عبر الحِقب مع فوائد كل محطة، النسب والشمائل، ومسابقة السيرة المتجددة.'
@@ -378,7 +378,7 @@
       ],
       screenshots: [
         {
-          file: 'assets/screenshots/12-athkar-hub.png',
+          file: 'assets/screenshots/12-athkar-hub.webp',
           code: '12-athkar-hub',
           title: 'قسم الأذكار وحصن المسلم',
           caption: 'الآية الكريمة بخط المصحف، ذكر وقتك الآن التلقائي، بطاقات الأذكار المتناسقة، وزر حصن المسلم والبحث.'
@@ -407,13 +407,13 @@
       ],
       screenshots: [
         {
-          file: 'assets/screenshots/14-tasbeeh.png',
+          file: 'assets/screenshots/14-tasbeeh.webp',
           code: '14-tasbeeh',
           title: 'السبحة الإلكترونية (الحلقة والخرز)',
           caption: 'واجهة التسبيح الهادئة مع العداد اليومي، فضل الذكر، تغيير الخط، ووضع الخشوع الخالي من المشتّتات.'
         },
         {
-          file: 'assets/screenshots/04c-tasbeeh-pulse.png',
+          file: 'assets/screenshots/04c-tasbeeh-pulse.webp',
           code: '04c-tasbeeh-pulse',
           title: 'نبض السبحة والإحصاء الشهري',
           caption: 'تقرير بياني لتسبيحات الشهر، مقارنة بالشهر السابق، المتوسط اليومي، وأعلى يوم نشاطاً.'
@@ -450,25 +450,25 @@
       ],
       screenshots: [
         {
-          file: 'assets/screenshots/15-prayer-hub.png',
+          file: 'assets/screenshots/15-prayer-hub.webp',
           code: '15-prayer-hub',
           title: 'قسم الصلاة والمواقيت والتعليم',
           caption: 'الساعة المصغرة، شريط المواقيت، تعليم الطهارة والصلاة، ودليل ٢١ نوع صلاة.'
         },
         {
-          file: 'assets/screenshots/15b-prayer-tools.png',
+          file: 'assets/screenshots/15b-prayer-tools.webp',
           code: '15b-prayer-tools',
           title: 'أدوات الصلاة والتقويم والإمساكية',
           caption: 'الوصول السريع لإعدادات الأذان، أذكار بعد الصلاة، حاسبة السفر والقصر، الاستخارة، والإمساكية.'
         },
         {
-          file: 'assets/screenshots/16-qibla-compass.png',
+          file: 'assets/screenshots/16-qibla-compass.webp',
           code: '16-qibla-compass',
           title: 'بوصلة القبلة الشريفة الدقيقة',
           caption: 'تحديد اتجاه الكعبة بالبوصلة والكاميرا والظل والشمس والقمر مع عرض الزاوية والمسافة إلى مكة.'
         },
         {
-          file: 'assets/screenshots/16b-prayer-qadaa.png',
+          file: 'assets/screenshots/16b-prayer-qadaa.webp',
           code: '16b-prayer-qadaa',
           title: 'رحلة قضاء الفوائت المنظّمة',
           caption: 'معالج من ٤ خطوات لحساب الفوائت بدقة وبناء خطة يومية ميسّرة لبراءة الذمة.'
@@ -502,19 +502,19 @@
       showRanksShowcase: true,
       screenshots: [
         {
-          file: 'assets/screenshots/17-challenges-ranks.png',
+          file: 'assets/screenshots/17-challenges-ranks.webp',
           code: '17-challenges-ranks',
           title: 'التحديات الحالية وبطاقة المقام',
           caption: 'بطاقة مقامك الإيماني ونقاطك، أطول سلسلة، بطاقة رفقاء الجنة، وإدارة التحديات الجارية.'
         },
         {
-          file: 'assets/screenshots/18-challenges-vault.png',
+          file: 'assets/screenshots/18-challenges-vault.webp',
           code: '18-challenges-vault',
           title: 'خزانة الأوسمة الدائمة وتاج الخزانة',
           caption: 'مقامك الحالي كـ«تاج الخزانة»، السلسلة الحالية والقياسية، أفضل شهر، ووسام تاج المساجد.'
         },
         {
-          file: 'assets/screenshots/18b-ranks-record.png',
+          file: 'assets/screenshots/18b-ranks-record.webp',
           code: '18b-ranks-record',
           title: 'سجل المقامات والمقام الأعلى «الْمُقَرَّب»',
           caption: 'معرض استعراض شارات المقامات الإيمانية العشرة وصولاً إلى أعلى مقام: الْمُقَرَّب.'
@@ -547,13 +547,13 @@
       ],
       screenshots: [
         {
-          file: 'assets/screenshots/19-zakat-sadaqah.png',
+          file: 'assets/screenshots/19-zakat-sadaqah.webp',
           code: '19-zakat-sadaqah',
           title: 'صدقة السر وخصوصية الأرقام',
           caption: 'تُفتح الشاشة بوضع إخفاء المبالغ تلقائياً لحفظ سرّية صدقتك مع متابعة الهدف الشهري بالهجري والميلادي.'
         },
         {
-          file: 'assets/screenshots/19b-zakat-rulings.png',
+          file: 'assets/screenshots/19b-zakat-rulings.webp',
           code: '19b-zakat-rulings',
           title: 'أحكام الزكاة والمصارف الثمانية',
           caption: 'مرجع واضح لشروط وجوب الزكاة ومقدار النصاب والمصارف الشرعية الثمانية مع زر حساب نصابك فوراً.'
@@ -586,25 +586,25 @@
       ],
       screenshots: [
         {
-          file: 'assets/screenshots/01-dashboard-top-eye-comfort.png',
+          file: 'assets/screenshots/01-dashboard-top-eye-comfort.webp',
           code: '01-dashboard-top-eye-comfort',
           title: 'سمة راحة العين الدافئة',
           caption: 'خلفية ورقية كريمية مريحة للعين تقلّل الإجهاد وتمنح دفئاً روحانياً طوال اليوم.'
         },
         {
-          file: 'assets/screenshots/01-dashboard-top-light.png',
+          file: 'assets/screenshots/01-dashboard-top-light.webp',
           code: '01-dashboard-top-light',
           title: 'السمة الفاتحة النهارية',
           caption: 'إشراقة نهارية نقية بوضوح عالٍ وتباين مريح للقراءة في الإضاءة القوية.'
         },
         {
-          file: 'assets/screenshots/01-dashboard-top-dark.png',
+          file: 'assets/screenshots/01-dashboard-top-dark.webp',
           code: '01-dashboard-top-dark',
           title: 'السمة الليلية الكحلية الهادئة',
           caption: 'كحلي ليلي عميق متناغم مع اللمسات الذهبية للقراءة والعبادة ليلاً دون سطوع مزعج.'
         },
         {
-          file: 'assets/screenshots/01-dashboard-top-amoled.png',
+          file: 'assets/screenshots/01-dashboard-top-amoled.webp',
           code: '01-dashboard-top-amoled',
           title: 'سمة AMOLED السوداء الخالصة',
           caption: 'سواد حقيقي نقي يوفر طاقة شاشات OLED ويمنح تجربة قيام ليل فائقة الهدوء.'
@@ -658,7 +658,7 @@
             >
               <span class="rank-step-num">${r.level}</span>
               <span class="rank-emblem-wrap">
-                <img src="${r.img}" alt="شارة مقام ${r.name}" loading="lazy">
+                <img src="${r.img}" alt="شارة مقام ${r.name}" loading="lazy" decoding="async">
               </span>
               <strong>${r.name}</strong>
               <small>${r.female}</small>
@@ -668,7 +668,7 @@
         </div>
 
         <div class="rank-inspector-banner" id="rankInspectorBanner" aria-live="polite">
-          <img src="${defaultRank.img}" alt="شارة ${defaultRank.name}" class="rank-inspector-img" id="rankInspectorImg">
+          <img src="${defaultRank.img}" alt="شارة ${defaultRank.name}" class="rank-inspector-img" id="rankInspectorImg" loading="lazy" decoding="async">
           <div class="rank-inspector-info">
             <div class="rank-inspector-top">
               <strong id="rankInspectorTitle">المقام ${defaultRank.level}: ${defaultRank.name} / ${defaultRank.female}</strong>
@@ -731,7 +731,8 @@
     });
   }
 
-  const SCREENSHOT_EXTS = ['png', 'webp', 'jpg', 'jpeg'];
+  const SCREENSHOT_EXTS = ['webp', 'png', 'jpg', 'jpeg'];
+  let activeShotObserver = null;
 
   function attachScreenshotLoader(imgEl, shotOrCode, onSuccess, onAllFailed) {
     const filePath = typeof shotOrCode === 'string' ? null : shotOrCode.file;
@@ -743,6 +744,7 @@
       if (!candidates.includes(candidate)) candidates.push(candidate);
     });
 
+    imgEl.decoding = 'async';
     let idx = 0;
     const tryNext = () => {
       if (idx >= candidates.length) {
@@ -769,12 +771,13 @@
               alt="${escapeHtml(shot.title)}"
               class="shot-img"
               loading="lazy"
+              decoding="async"
             >
             <div class="shot-placeholder">
               <div class="shot-placeholder-badge">📸 لقطة شاشة ببيانات نموذجية</div>
               <strong>${escapeHtml(shot.title)}</strong>
               <p>${escapeHtml(shot.caption)}</p>
-              <code class="shot-file-hint">${escapeHtml(shot.code)}.png</code>
+              <code class="shot-file-hint">${escapeHtml(shot.code)}.webp</code>
             </div>
             <button type="button" class="shot-zoom-btn" data-open-lightbox="${flatIdx}" aria-label="تكبير لقطة ${escapeHtml(shot.title)}">
               <span>🔍 تكبير المعاينة</span>
@@ -1063,25 +1066,54 @@
       });
     });
 
-    panel.querySelectorAll('.shot-img').forEach((img) => {
+    if (activeShotObserver) {
+      activeShotObserver.disconnect();
+      activeShotObserver = null;
+    }
+
+    const loadShotImg = (img) => {
+      if (img.dataset.loadedStarted === '1') return;
+      img.dataset.loadedStarted = '1';
       const code = img.getAttribute('data-shot-code');
       const file = img.getAttribute('data-shot-file');
       const wrap = img.parentElement;
-      if (code && wrap) {
-        attachScreenshotLoader(
-          img,
-          { code, file },
-          () => {
-            img.style.display = 'block';
-            wrap.classList.remove('is-placeholder');
-            wrap.classList.add('has-real-image');
-          },
-          () => {
-            img.style.display = 'none';
-            wrap.classList.remove('has-real-image');
-            wrap.classList.add('is-placeholder');
-          }
-        );
+      if (!code || !wrap) return;
+      attachScreenshotLoader(
+        img,
+        { code, file },
+        () => {
+          img.style.display = 'block';
+          wrap.classList.remove('is-placeholder');
+          wrap.classList.add('has-real-image');
+        },
+        () => {
+          img.style.display = 'none';
+          wrap.classList.remove('has-real-image');
+          wrap.classList.add('is-placeholder');
+        }
+      );
+    };
+
+    if ('IntersectionObserver' in window) {
+      activeShotObserver = new IntersectionObserver(
+        (entries, obs) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const img = entry.target.querySelector('.shot-img');
+            if (img) loadShotImg(img);
+            obs.unobserve(entry.target);
+          });
+        },
+        { rootMargin: '550px 220px' }
+      );
+    }
+
+    panel.querySelectorAll('.shot-img').forEach((img) => {
+      const card = img.closest('.shot-card');
+      if (activeShotObserver && card) {
+        activeShotObserver.observe(card);
+      } else {
+        loadShotImg(img);
       }
       img.addEventListener('click', () => {
         if (movedPx > 8) return;
@@ -1150,7 +1182,7 @@
             <div class="shot-placeholder-badge">📸 لقطة جاهزة للإضافة</div>
             <strong>${escapeHtml(item.title)}</strong>
             <p>${escapeHtml(item.caption)}</p>
-            <code class="shot-file-hint">${escapeHtml(item.code)}.png</code>
+            <code class="shot-file-hint">${escapeHtml(item.code)}.webp</code>
           `;
         }
       );

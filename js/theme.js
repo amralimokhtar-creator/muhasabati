@@ -37,7 +37,7 @@
     }
   }
 
-  // تطبيق فوري قبل اكتمال الرسم لمنع أي وميض لوني
+  // تطبيق فوري قبل اكتمال الرسم لمنع أي وميض لوني + تهيئة مسبقة لصورة الهاتف بالسمة النشطة
   let initialTheme = DEFAULT_THEME;
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -46,6 +46,16 @@
     }
   } catch (_) {}
   document.documentElement.setAttribute('data-theme', initialTheme);
+
+  const pathName = (location && location.pathname) || '';
+  if (!/\/(?:admin|privacy)\.html$/i.test(pathName) && document.head) {
+    const preloadHero = document.createElement('link');
+    preloadHero.rel = 'preload';
+    preloadHero.as = 'image';
+    preloadHero.href = `assets/screenshots/01-dashboard-top-${initialTheme}.webp`;
+    preloadHero.fetchPriority = 'high';
+    document.head.appendChild(preloadHero);
+  }
 
   document.addEventListener('DOMContentLoaded', () => {
     applyTheme(initialTheme);
