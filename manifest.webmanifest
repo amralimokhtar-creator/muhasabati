@@ -1,0 +1,20 @@
+{
+  "name": "مُحَاسَبَتِي — رفيق المسلم اليومي",
+  "short_name": "مُحَاسَبَتِي",
+  "description": "تطبيق إسلامي شامل ومجاني ١٠٠٪ بدون إعلانات ويعمل أوفلاين بالكامل.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F8F9FA",
+  "theme_color": "#D4AF37",
+  "icons": [
+    {
+      "src": "assets/logo.png",
+      "sizes": "463x463",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

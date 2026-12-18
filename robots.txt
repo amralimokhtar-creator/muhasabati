@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://amralimokhtar-creator.github.io/muhasabati/sitemap.xml

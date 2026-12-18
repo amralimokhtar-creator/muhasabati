@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>لوحة المطوّر السرية للرد على التذاكر — مُحَاسَبَتِي</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/theme.js"></script>
+</head>
+
+<body>
+  <div class="islamic-bg-pattern" aria-hidden="true"></div>
+
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a href="index.html" class="brand-link">
+          <img src="assets/logo.png" alt="شعار تطبيق محاسبتي" class="brand-logo">
+          <div class="brand-text-wrap">
+            <span class="brand-title">مُحَاسَبَتِي</span>
+            <span class="brand-tagline">لوحة المطوّر السرية</span>
+          </div>
+        </a>
+
+        <div class="nav-actions">
+          <div class="theme-switcher" role="group" aria-label="اختيار سمة الموقع">
+            <button type="button" class="theme-btn" data-set-theme="eye-comfort"
+              aria-label="سمة راحة العين"><span class="swatch"></span></button>
+            <button type="button" class="theme-btn active" data-set-theme="light" aria-label="السمة الفاتحة"><span
+                class="swatch"></span></button>
+            <button type="button" class="theme-btn" data-set-theme="dark" aria-label="السمة الداكنة"><span
+                class="swatch"></span></button>
+            <button type="button" class="theme-btn" data-set-theme="amoled" aria-label="سمة AMOLED"><span
+                class="swatch"></span></button>
+          </div>
+          <a href="index.html" class="btn btn-outline">العودة للموقع</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="section">
+      <div class="container admin-container">
+        <div class="admin-auth-card" id="adminAuthCard">
+          <h1>بوابة الرد على رسائل المستخدمين</h1>
+          <p>أدخل كلمة المرور السرية (<code>ADMIN_SECRET</code>) الخاصة بـ Apps Script لعرض جميع تذاكر الموقع والتطبيق
+            والرد عليها مباشرة.</p>
+
+          <form id="adminLoginForm" class="contact-form">
+            <div class="form-field">
+              <label for="adminSecretInput">كلمة المرور السرية *</label>
+              <input type="password" id="adminSecretInput" placeholder="أدخل ADMIN_SECRET..." required
+                autocomplete="current-password">
+            </div>
+            <div id="adminAuthStatus" class="form-status-box" style="display:none;"></div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="adminLoginBtn">دخول وتحميل التذاكر</button>
+            </div>
+          </form>
+        </div>
+
+        <section id="adminDashboard" class="admin-dashboard" style="display:none;">
+          <div class="admin-toolbar">
+            <div class="admin-filters" role="group" aria-label="تصفية التذاكر">
+              <button type="button" class="feature-tab-btn active" data-admin-filter="open">بانتظار الرد (<span
+                  id="countOpen">٠</span>)</button>
+              <button type="button" class="feature-tab-btn" data-admin-filter="replied">تم الرد (<span
+                  id="countReplied">٠</span>)</button>
+              <button type="button" class="feature-tab-btn" data-admin-filter="archived">الأرشيف (<span
+                  id="countArchived">٠</span>)</button>
+              <button type="button" class="feature-tab-btn" data-admin-filter="all">الكل (<span
+                  id="countAll">٠</span>)</button>
+            </div>
+            <div class="admin-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="adminRefreshBtn">تحديث القائمة</button>
+              <button type="button" class="btn btn-outline btn-sm" id="adminLogoutBtn">تسجيل الخروج</button>
+            </div>
+          </div>
+
+          <div id="adminGlobalStatus" class="form-status-box" style="display:none;"></div>
+          <div id="adminTicketsList" class="ticket-list"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      // ضع نفس رابط Google Apps Script Web App من SETUP_SUPPORT.md
+      const SUPPORT_API_URL = 'https://script.google.com/macros/s/AKfycbzLacmn5AefvNbrEVZvaL5YGFZBsp4PSHImoUf0wZl-TMYFkXkRUToIwTIIIE5Ujw9oEA/exec';
+      const SESSION_KEY = 'muhasabati_admin_secret';
+
+      let currentSecret = sessionStorage.getItem(SESSION_KEY) || '';
+      let allTickets = [];
+      let currentFilter = 'open';
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function toArabicDigits(val) {
+        return String(val).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+      }
+
+      function formatDate(iso) {
+        if (!iso) return '';
+        try {
+          return new Date(iso).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' });
+        } catch (_) {
+          return iso;
+        }
+      }
+
+      function showBox(elId, type, text) {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        el.className = `form-status-box form-status-${type}`;
+        el.textContent = text;
+        el.style.display = 'block';
+      }
+
+      function isApiConfigured() {
+        return typeof SUPPORT_API_URL === 'string' && SUPPORT_API_URL.startsWith('https://script.google.com/');
+      }
+
+      async function fetchAdminTickets(secret) {
+        if (!isApiConfigured()) {
+          throw new Error('لم يتم ربط رابط Google Apps Script في admin.html بعد. راجع support-backend/SETUP_SUPPORT.md.');
+        }
+        const url = `${SUPPORT_API_URL}?action=admin_list&secret=${encodeURIComponent(secret)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error === 'Unauthorized' ? 'كلمة المرور غير صحيحة.' : (data.error || 'تعذر التحميل'));
+        return Array.isArray(data.tickets) ? data.tickets : [];
+      }
+
+      async function sendReply(ticketId, replyText) {
+        const res = await fetch(SUPPORT_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'admin_reply',
+            secret: currentSecret,
+            ticket_id: ticketId,
+            reply: replyText
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'تعذر حفظ الرد');
+        return data;
+      }
+
+      async function archiveTicket(ticketId, archived) {
+        const res = await fetch(SUPPORT_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'admin_archive',
+            secret: currentSecret,
+            ticket_id: ticketId,
+            archived: Boolean(archived)
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'تعذر تحديث الأرشيف');
+        return data;
+      }
+
+      async function deleteTicket(ticketId) {
+        const res = await fetch(SUPPORT_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'admin_delete',
+            secret: currentSecret,
+            ticket_id: ticketId
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'تعذر حذف التذكرة');
+        return data;
+      }
+
+      function renderAdminTickets() {
+        const listEl = document.getElementById('adminTicketsList');
+        const openCount = allTickets.filter((t) => t.status === 'open').length;
+        const repliedCount = allTickets.filter((t) => t.status === 'replied').length;
+        const archivedCount = allTickets.filter((t) => t.status === 'archived').length;
+        const activeCount = allTickets.filter((t) => t.status !== 'archived').length;
+
+        document.getElementById('countOpen').textContent = toArabicDigits(openCount);
+        document.getElementById('countReplied').textContent = toArabicDigits(repliedCount);
+        document.getElementById('countArchived').textContent = toArabicDigits(archivedCount);
+        document.getElementById('countAll').textContent = toArabicDigits(activeCount);
+
+        const filtered = allTickets.filter((t) => {
+          if (currentFilter === 'open') return t.status === 'open';
+          if (currentFilter === 'replied') return t.status === 'replied';
+          if (currentFilter === 'archived') return t.status === 'archived';
+          return t.status !== 'archived';
+        });
+
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="ticket-empty-state">لا توجد تذاكر في هذا التصنيف حالياً.</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map((t) => {
+          const isArchived = t.status === 'archived';
+          const isReplied = Boolean(t.admin_reply) && (t.status === 'replied' || isArchived);
+          const srcLabel = t.source === 'android-app' ? 'تطبيق الأندرويد' : 'الموقع الرسمي';
+          const badgeClass = isArchived ? 'status-archived' : (isReplied ? 'status-replied' : 'status-open');
+          const badgeText = isArchived ? 'مؤرشفة' : (isReplied ? 'تم الرد ✓' : 'بانتظار الرد');
+          return `
+            <article class="ticket-item admin-ticket-item">
+              <div class="ticket-head">
+                <div class="ticket-id-wrap">
+                  <code class="ticket-code">${escapeHtml(t.ticket_id)}</code>
+                  <span class="ticket-status-badge ${badgeClass}">${badgeText}</span>
+                  <span class="ticket-source-pill">${srcLabel}</span>
+                </div>
+                <span class="ticket-date">${escapeHtml(formatDate(t.created_at))}</span>
+              </div>
+
+              <div class="ticket-meta-row">
+                <strong>المرسل: ${escapeHtml(t.name)}</strong>
+                <span>• ${escapeHtml(t.category)}</span>
+                ${t.app_version ? `<span>• الإصدار: ${escapeHtml(t.app_version)}</span>` : ''}
+                ${t.contact_email ? `<span dir="ltr">• ✉ ${escapeHtml(t.contact_email)}</span>` : ''}
+                ${t.contact_phone ? `<span dir="ltr">• 📱 ${escapeHtml(t.contact_phone)}</span>` : ''}
+                ${t.device_info ? `<span>• الجهاز: ${escapeHtml(t.device_info)}</span>` : ''}
+              </div>
+
+              ${(t.contact_email || t.contact_phone) ? `
+                <div class="ticket-manage-actions">
+                  ${t.contact_email ? `<a class="btn btn-outline btn-sm" href="mailto:${encodeURIComponent(t.contact_email)}?subject=${encodeURIComponent('رد على رسالتك في تطبيق محاسبتي (' + t.ticket_id + ')')}&body=${encodeURIComponent(t.admin_reply || '')}">✉ إرسال الرد عبر البريد</a>` : ''}
+                  ${t.contact_phone ? `<a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="https://wa.me/${encodeURIComponent(String(t.contact_phone).replace(/[^0-9]/g, ''))}?text=${encodeURIComponent('السلام عليكم ' + t.name + '، بخصوص رسالتك في تطبيق محاسبتي (' + t.ticket_id + '):\n' + (t.admin_reply || ''))}">📱 مراسلة عبر واتساب</a>` : ''}
+                </div>
+              ` : ''}
+
+              <p class="ticket-message-text">${escapeHtml(t.message)}</p>
+
+              ${isReplied ? `
+                <div class="ticket-reply-box">
+                  <div class="ticket-reply-head">
+                    <strong>ردّك السابق</strong>
+                    <span>${escapeHtml(formatDate(t.replied_at))}</span>
+                  </div>
+                  <p>${escapeHtml(t.admin_reply)}</p>
+                </div>
+              ` : ''}
+
+              <form class="admin-reply-form" data-ticket-id="${escapeHtml(t.ticket_id)}">
+                <textarea rows="2" placeholder="اكتب ردك هنا (أو تعديل الرد)..." required>${escapeHtml(t.admin_reply || '')}</textarea>
+                <div class="admin-reply-actions">
+                  <div class="ticket-manage-actions">
+                    <button type="button" class="btn btn-outline btn-sm admin-archive-btn" data-ticket-id="${escapeHtml(t.ticket_id)}" data-next-archived="${!isArchived}">
+                      ${isArchived ? 'استعادة من الأرشيف' : 'أرشفة'}
+                    </button>
+                    <button type="button" class="btn btn-danger-outline btn-sm admin-delete-btn" data-ticket-id="${escapeHtml(t.ticket_id)}">
+                      حذف نهائياً
+                    </button>
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-sm">حفظ وإرسال الرد</button>
+                </div>
+              </form>
+            </article>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('.admin-archive-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const ticketId = btn.getAttribute('data-ticket-id');
+            const nextArchived = btn.getAttribute('data-next-archived') === 'true';
+            btn.disabled = true;
+            try {
+              const res = await archiveTicket(ticketId, nextArchived);
+              const idx = allTickets.findIndex((x) => x.ticket_id === ticketId);
+              if (idx >= 0) allTickets[idx].status = res.status;
+              showBox('adminGlobalStatus', 'success', nextArchived ? `تم نقل التذكرة ${ticketId} إلى الأرشيف.` : `تمت استعادة التذكرة ${ticketId} من الأرشيف.`);
+              renderAdminTickets();
+            } catch (err) {
+              showBox('adminGlobalStatus', 'error', err.message || 'تعذر تنفيذ الإجراء');
+              btn.disabled = false;
+            }
+          });
+        });
+
+        listEl.querySelectorAll('.admin-delete-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const ticketId = btn.getAttribute('data-ticket-id');
+            if (!window.confirm(`هل أنت متأكد من حذف التذكرة ${ticketId} نهائياً من جدول البيانات؟`)) return;
+            btn.disabled = true;
+            try {
+              await deleteTicket(ticketId);
+              allTickets = allTickets.filter((x) => x.ticket_id !== ticketId);
+              showBox('adminGlobalStatus', 'success', `تم حذف التذكرة ${ticketId} نهائياً.`);
+              renderAdminTickets();
+            } catch (err) {
+              showBox('adminGlobalStatus', 'error', err.message || 'تعذر حذف التذكرة');
+              btn.disabled = false;
+            }
+          });
+        });
+
+        listEl.querySelectorAll('.admin-reply-form').forEach((form) => {
+          form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const ticketId = form.getAttribute('data-ticket-id');
+            const textarea = form.querySelector('textarea');
+            const btn = form.querySelector('button[type="submit"]');
+            const replyText = (textarea?.value || '').trim();
+            if (!replyText) return;
+
+            btn.disabled = true;
+            btn.textContent = 'جارٍ الحفظ...';
+            try {
+              const res = await sendReply(ticketId, replyText);
+              const idx = allTickets.findIndex((x) => x.ticket_id === ticketId);
+              if (idx >= 0) {
+                allTickets[idx].status = 'replied';
+                allTickets[idx].admin_reply = replyText;
+                allTickets[idx].replied_at = res.replied_at || new Date().toISOString();
+              }
+              showBox('adminGlobalStatus', 'success', `تم حفظ الرد على التذكرة ${ticketId} بنجاح، وسيظهر للمستخدم في الموقع ويصله كإشعار في التطبيق.`);
+              renderAdminTickets();
+            } catch (err) {
+              showBox('adminGlobalStatus', 'error', err.message || 'تعذر حفظ الرد');
+              btn.disabled = false;
+              btn.textContent = 'حفظ وإرسال الرد';
+            }
+          });
+        });
+      }
+
+      async function enterDashboard(secret) {
+        allTickets = await fetchAdminTickets(secret);
+        currentSecret = secret;
+        sessionStorage.setItem(SESSION_KEY, secret);
+        document.getElementById('adminAuthCard').style.display = 'none';
+        document.getElementById('adminDashboard').style.display = 'block';
+        renderAdminTickets();
+      }
+
+      document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const secret = (document.getElementById('adminSecretInput').value || '').trim();
+        const btn = document.getElementById('adminLoginBtn');
+        btn.disabled = true;
+        btn.textContent = 'جارٍ التحقق...';
+        try {
+          await enterDashboard(secret);
+        } catch (err) {
+          showBox('adminAuthStatus', 'error', err.message || 'تعذر الدخول');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'دخول وتحميل التذاكر';
+        }
+      });
+
+      document.querySelectorAll('[data-admin-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentFilter = btn.getAttribute('data-admin-filter') || 'open';
+          document.querySelectorAll('[data-admin-filter]').forEach((b) => b.classList.toggle('active', b === btn));
+          renderAdminTickets();
+        });
+      });
+
+      document.getElementById('adminRefreshBtn').addEventListener('click', async () => {
+        try {
+          allTickets = await fetchAdminTickets(currentSecret);
+          renderAdminTickets();
+          showBox('adminGlobalStatus', 'success', 'تم تحديث قائمة التذاكر بنجاح.');
+        } catch (err) {
+          showBox('adminGlobalStatus', 'error', err.message);
+        }
+      });
+
+      document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+        sessionStorage.removeItem(SESSION_KEY);
+        currentSecret = '';
+        allTickets = [];
+        document.getElementById('adminDashboard').style.display = 'none';
+        document.getElementById('adminAuthCard').style.display = 'block';
+      });
+
+      if (currentSecret && isApiConfigured()) {
+        enterDashboard(currentSecret).catch(() => {
+          sessionStorage.removeItem(SESSION_KEY);
+        });
+      }
+    })();
+  </script>
+</body>
+
+</html>

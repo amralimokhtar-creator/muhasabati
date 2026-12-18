@@ -1,0 +1,463 @@
+/**
+ * التفاعلات العامة للموقع: الشريط العلوي، شريط التقدّم، عدّاد الأرقام، توهّج البطاقات،
+ * التكيّف الذكي حسب الجهاز، البحث الفوري (Ctrl+K)، مشاركة الصدقة الجارية، وPWA
+ */
+document.addEventListener('DOMContentLoaded', () => {
+  const header = document.getElementById('siteHeader');
+  const menuBtn = document.getElementById('mobileMenuBtn');
+  const navLinks = document.getElementById('navLinks');
+  const progressBar = document.getElementById('scrollProgressBar');
+  const backToTopBtn = document.getElementById('backToTopBtn');
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ── 1. شريط تقدّم القراءة + ظل الهيدر + زر العودة للأعلى ──
+  const onScroll = () => {
+    const scrollY = window.scrollY || window.pageYOffset || 0;
+    if (header) header.classList.toggle('scrolled', scrollY > 12);
+
+    if (progressBar) {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(1, Math.max(0, scrollY / docHeight)) : 0;
+      progressBar.style.transform = `scaleX(${pct})`;
+    }
+
+    if (backToTopBtn) {
+      backToTopBtn.classList.toggle('visible', scrollY > 420);
+    }
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  if (backToTopBtn) {
+    backToTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+    });
+  }
+
+  // ── 2. قائمة الموبايل ──
+  if (menuBtn && navLinks) {
+    menuBtn.addEventListener('click', () => {
+      const isOpen = navLinks.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    navLinks.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!navLinks.contains(event.target) && !menuBtn.contains(event.target)) {
+        navLinks.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  // ── 3. تتبع القسم النشط في شريط التنقل ──
+  const sections = Array.from(document.querySelectorAll('section[id]'));
+  const navAnchors = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
+  if ('IntersectionObserver' in window && sections.length && navAnchors.length) {
+    const navObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('id');
+            navAnchors.forEach((a) => {
+              a.classList.toggle('active', a.getAttribute('href') === `#${id}`);
+            });
+          }
+        });
+      },
+      { rootMargin: '-32% 0px -55% 0px' }
+    );
+    sections.forEach((sec) => navObserver.observe(sec));
+  }
+
+  // ── 4. تدرّج التأخير الزمني + الظهور التدريجي ──
+  document.querySelectorAll('.motivation-verses-grid .reveal, .pillars-grid .reveal, .stats-grid .stat-card').forEach((el, idx) => {
+    el.style.setProperty('--reveal-delay', `${(idx % 6) * 70}ms`);
+  });
+
+  const revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && revealEls.length && !reducedMotion) {
+    const revealObserver = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
+    revealEls.forEach((el) => revealObserver.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add('visible'));
+  }
+
+  // ── 5. عدّاد الأرقام المتحرك في شريط الإحصائيات ──
+  const arDigitsToInt = (str) => {
+    const western = String(str || '').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+    return parseInt(western.replace(/[^\d]/g, ''), 10);
+  };
+
+  const statNumEls = Array.from(document.querySelectorAll('.stat-num'));
+  if (statNumEls.length) {
+    const animateCounter = (el) => {
+      if (el.dataset.counted === '1') return;
+      el.dataset.counted = '1';
+      const target = arDigitsToInt(el.textContent);
+      if (isNaN(target) || target === 0 || reducedMotion) return;
+
+      const duration = Math.min(1300, Math.max(650, target > 100 ? 1250 : 750));
+      const startTime = performance.now();
+      const step = (now) => {
+        const progress = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - progress, 4);
+        const current = Math.round(target * eased);
+        el.textContent = current.toLocaleString('ar-EG');
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          el.textContent = target.toLocaleString('ar-EG');
+        }
+      };
+      requestAnimationFrame(step);
+    };
+
+    if ('IntersectionObserver' in window && !reducedMotion) {
+      const statsObserver = new IntersectionObserver(
+        (entries, obs) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              statNumEls.forEach(animateCounter);
+              obs.disconnect();
+            }
+          });
+        },
+        { threshold: 0.25 }
+      );
+      const statsWrap = document.querySelector('.stats-grid');
+      if (statsWrap) statsObserver.observe(statsWrap);
+    }
+  }
+
+  // ── 6. إضاءة الحدود التفاعلية بالماوس على البطاقات (Spotlight Glow) ──
+  if (!reducedMotion && window.matchMedia('(hover: hover)').matches) {
+    const spotlightSelectors = '.verse-motivation-card, .stat-card, .pillar-card, .detail-feature-card, .latest-release-card, .install-step';
+    let rafId = 0;
+    document.addEventListener('pointermove', (e) => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        const card = e.target && e.target.closest ? e.target.closest(spotlightSelectors) : null;
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--spot-x', `${e.clientX - rect.left}px`);
+        card.style.setProperty('--spot-y', `${e.clientY - rect.top}px`);
+      });
+    }, { passive: true });
+  }
+
+  // ── 7. التكيّف الذكي حسب جهاز الزائر (تجنّب التكرار على الكمبيوتر وإبراز التحميل على أندرويد) ──
+  const heroSec = document.getElementById('hero');
+  const deviceHint = document.getElementById('deviceSmartHint');
+  const isAndroid = /Android/i.test(navigator.userAgent || '');
+  if (heroSec) {
+    heroSec.setAttribute('data-device', isAndroid ? 'android' : 'desktop');
+  }
+  if (deviceHint) {
+    if (isAndroid) {
+      deviceHint.hidden = false;
+      deviceHint.className = 'device-smart-hint is-android';
+      deviceHint.innerHTML = '<span>📱 تتصفّح من هاتف أندرويد — اضغط للتحميل والتثبيت المباشر الآن</span>';
+    } else {
+      deviceHint.hidden = true;
+    }
+  }
+
+  // ── 8. البحث الذكي الفوري في المميزات والأسئلة (Ctrl + K) ──
+  const searchModal = document.getElementById('quickSearchModal');
+  const openSearchBtn = document.getElementById('openSearchBtn');
+  const closeSearchBtn = document.getElementById('quickSearchCloseBtn');
+  const searchInput = document.getElementById('quickSearchInput');
+  const searchResultsEl = document.getElementById('quickSearchResults');
+
+  const normalizeAr = (text) =>
+    String(text || '')
+      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ة/g, 'ه')
+      .toLowerCase();
+
+  function buildSearchIndex() {
+    const items = [];
+    const enc = window.MuhasabatiEncyclopedia;
+    if (enc && Array.isArray(enc.pillars)) {
+      enc.pillars.forEach((p, pIdx) => {
+        items.push({
+          type: 'pillar',
+          badge: p.badge,
+          title: p.title,
+          snippet: p.subtitle,
+          pillarIdx: pIdx,
+          norm: normalizeAr(`${p.tabLabel} ${p.title} ${p.subtitle}`)
+        });
+        (p.features || []).forEach((f, fIdx) => {
+          items.push({
+            type: 'feature',
+            badge: p.tabLabel,
+            title: f.title,
+            snippet: f.desc,
+            pillarIdx: pIdx,
+            featureIdx: fIdx,
+            norm: normalizeAr(`${f.title} ${f.desc} ${p.tabLabel}`)
+          });
+        });
+      });
+    }
+    document.querySelectorAll('#faq .faq-item').forEach((faqEl, idx) => {
+      const q = faqEl.querySelector('summary')?.textContent || '';
+      const a = faqEl.querySelector('.faq-answer')?.textContent || '';
+      items.push({
+        type: 'faq',
+        badge: 'الأسئلة الشائعة',
+        title: q.trim(),
+        snippet: a.trim(),
+        faqEl,
+        faqIdx: idx,
+        norm: normalizeAr(`${q} ${a}`)
+      });
+    });
+    return items;
+  }
+
+  let searchIndexCache = null;
+
+  function renderSearchResults(queryRaw) {
+    if (!searchResultsEl) return;
+    if (!searchIndexCache) searchIndexCache = buildSearchIndex();
+    const qNorm = normalizeAr(queryRaw.trim());
+    const matches = qNorm
+      ? searchIndexCache.filter((it) => it.norm.includes(qNorm)).slice(0, 12)
+      : searchIndexCache.filter((it) => it.type === 'pillar').slice(0, 6);
+
+    if (!matches.length) {
+      const emptyDiv = document.createElement('div');
+      emptyDiv.className = 'quick-search-empty';
+      emptyDiv.textContent = `لم نجد نتائج مطابقة لـ «${queryRaw}» — جرّب كلمة أخرى مثل: ورش، التفاسير، البخاري، أو الزكاة.`;
+      searchResultsEl.replaceChildren(emptyDiv);
+      return;
+    }
+
+    searchResultsEl.innerHTML = matches
+      .map((m, idx) => {
+        const div = document.createElement('div');
+        div.textContent = m.snippet.slice(0, 120) + (m.snippet.length > 120 ? '...' : '');
+        const titleDiv = document.createElement('div');
+        titleDiv.textContent = m.title;
+        const badgeDiv = document.createElement('div');
+        badgeDiv.textContent = m.badge;
+        return `
+          <button type="button" class="quick-search-hit" data-hit-idx="${idx}">
+            <span class="hit-badge">${badgeDiv.innerHTML}</span>
+            <strong>${titleDiv.innerHTML}</strong>
+            <span>${div.innerHTML}</span>
+          </button>
+        `;
+      })
+      .join('');
+
+    searchResultsEl.querySelectorAll('.quick-search-hit').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = matches[Number(btn.getAttribute('data-hit-idx') || 0)];
+        closeSearch();
+        if (!item) return;
+        const enc = window.MuhasabatiEncyclopedia;
+        if (item.type === 'feature' && enc) {
+          enc.highlightFeature(item.pillarIdx, item.featureIdx);
+        } else if (item.type === 'pillar' && enc) {
+          enc.selectPillar(item.pillarIdx, true);
+          document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
+        } else if (item.type === 'faq' && item.faqEl) {
+          item.faqEl.open = true;
+          item.faqEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          item.faqEl.classList.remove('search-flash');
+          void item.faqEl.offsetWidth;
+          item.faqEl.classList.add('search-flash');
+        }
+      });
+    });
+  }
+
+  function openSearch() {
+    if (!searchModal) return;
+    searchModal.classList.add('open');
+    searchModal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    renderSearchResults(searchInput ? searchInput.value : '');
+    setTimeout(() => searchInput && searchInput.focus(), 40);
+  }
+
+  function closeSearch() {
+    if (!searchModal) return;
+    searchModal.classList.remove('open');
+    searchModal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  if (openSearchBtn) openSearchBtn.addEventListener('click', openSearch);
+  if (closeSearchBtn) closeSearchBtn.addEventListener('click', closeSearch);
+  if (searchModal) {
+    searchModal.addEventListener('click', (e) => {
+      if (e.target === searchModal) closeSearch();
+    });
+  }
+  if (searchInput) {
+    searchInput.addEventListener('input', () => renderSearchResults(searchInput.value));
+  }
+  document.querySelectorAll('.search-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      if (!searchInput) return;
+      searchInput.value = chip.getAttribute('data-search-term') || '';
+      renderSearchResults(searchInput.value);
+      searchInput.focus();
+    });
+  });
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (searchModal && searchModal.classList.contains('open')) closeSearch();
+      else openSearch();
+    } else if (e.key === 'Escape' && searchModal && searchModal.classList.contains('open')) {
+      closeSearch();
+    }
+  });
+
+  // ── 9. بطاقة انشر تُؤجَر (مشاركة منسّقة للواتساب، تيليجرام، X، والنسخ) ──
+  const shareUrl = 'https://amralimokhtar-creator.github.io/muhasabati/';
+  const shareMsg = `تطبيق مُحَاسَبَتِي — رفيق المسلم اليومي الشامل (محاسبة يومية عبر ٦ فترات، مصحف متكامل بروايات وتفاسير، الصحيحان أوفلاين، أوراد وأذكار وسبحة ومواقيت وصدقة سر) • مجاني ١٠٠٪ وبلا إعلانات: ${shareUrl}`;
+  const shareToast = document.getElementById('shareCopyToast');
+  const waBtn = document.getElementById('shareWhatsAppBtn');
+  const tgBtn = document.getElementById('shareTelegramBtn');
+  const xBtn = document.getElementById('shareXBtn');
+  const nativeShareBtn = document.getElementById('shareNativeBtn');
+  const copyShareBtn = document.getElementById('copyShareTextBtn');
+
+  if (waBtn) {
+    waBtn.addEventListener('click', () => {
+      window.open(`https://wa.me/?text=${encodeURIComponent(shareMsg)}`, '_blank', 'noopener');
+    });
+  }
+  if (tgBtn) {
+    tgBtn.addEventListener('click', () => {
+      window.open(`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareMsg)}`, '_blank', 'noopener');
+    });
+  }
+  if (xBtn) {
+    xBtn.addEventListener('click', () => {
+      window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareMsg)}`, '_blank', 'noopener');
+    });
+  }
+  if (nativeShareBtn && navigator.share) {
+    nativeShareBtn.hidden = false;
+    nativeShareBtn.addEventListener('click', () => {
+      navigator.share({ title: 'تطبيق مُحَاسَبَتِي — رفيق المسلم اليومي', text: shareMsg, url: shareUrl }).catch(() => {});
+    });
+  }
+  if (copyShareBtn) {
+    copyShareBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(shareMsg);
+        if (shareToast) shareToast.textContent = '✓ تم نسخ رسالة الدعوة والرابط — جزاك الله خيراً';
+      } catch (_) {
+        const ta = document.createElement('textarea');
+        ta.value = shareMsg;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (shareToast) shareToast.textContent = '✓ تم نسخ رسالة الدعوة والرابط';
+      }
+      setTimeout(() => { if (shareToast) shareToast.textContent = ''; }, 4000);
+    });
+  }
+
+  // ── 10. تحديث سنة حقوق النشر تلقائياً ──
+  const yearEl = document.getElementById('footerYear');
+  if (yearEl) {
+    yearEl.textContent = new Date().getFullYear().toLocaleString('ar-EG', { useGrouping: false });
+  }
+
+  // ── 11. تحميل لقطة الشاشة الحقيقية في هاتف Hero مع تأثير انتقال سلس عند تبديل السمة ──
+  const heroPhone = document.getElementById('heroPhonePreview');
+  const heroImg = document.getElementById('heroRealShotImg');
+  const heroAwaiting = document.getElementById('heroShotAwaiting');
+  if (heroPhone && heroImg) {
+    const exts = ['png', 'webp', 'jpg', 'jpeg'];
+    let loadToken = 0;
+    let firstPaint = true;
+
+    const loadRealHeroShot = () => {
+      const token = ++loadToken;
+      const activeTheme = document.documentElement.getAttribute('data-theme') || 'light';
+      const candidates = [];
+      exts.forEach((ext) => candidates.push(`assets/screenshots/01-dashboard-top-${activeTheme}.${ext}`));
+      exts.forEach((ext) => candidates.push(`assets/screenshots/01-dashboard-top.${ext}`));
+
+      let idx = 0;
+      const tryNext = () => {
+        if (token !== loadToken) return;
+        if (idx >= candidates.length) {
+          heroImg.style.display = 'none';
+          if (heroAwaiting) heroAwaiting.style.display = 'flex';
+          heroPhone.classList.remove('has-hero-shot');
+          return;
+        }
+        const url = candidates[idx++];
+        const probe = new Image();
+        probe.onload = () => {
+          if (token !== loadToken) return;
+          if (!firstPaint && !reducedMotion) {
+            heroPhone.classList.add('is-switching');
+            setTimeout(() => {
+              if (token !== loadToken) return;
+              heroImg.src = url;
+              heroImg.style.display = 'block';
+              if (heroAwaiting) heroAwaiting.style.display = 'none';
+              heroPhone.classList.add('has-hero-shot');
+              heroPhone.classList.remove('is-switching');
+            }, 150);
+          } else {
+            firstPaint = false;
+            heroImg.src = url;
+            heroImg.style.display = 'block';
+            if (heroAwaiting) heroAwaiting.style.display = 'none';
+            heroPhone.classList.add('has-hero-shot');
+          }
+        };
+        probe.onerror = tryNext;
+        probe.src = url;
+      };
+      tryNext();
+    };
+
+    loadRealHeroShot();
+
+    const themeObserver = new MutationObserver(() => loadRealHeroShot());
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme']
+    });
+  }
+
+  // ── 12. تسجيل Service Worker لدعم PWA والأوفلاين على الويب بدون أخطاء محلياً ──
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+});

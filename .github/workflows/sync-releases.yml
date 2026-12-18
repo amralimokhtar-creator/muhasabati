@@ -1,0 +1,116 @@
+name: Sync GitHub Releases to Website
+
+on:
+  schedule:
+    # تحديث تلقائي كل 6 ساعات لتحديث عداد التحميلات وأي إصدار جديد
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+  repository_dispatch:
+    types: [new-release]
+
+permissions:
+  contents: write
+
+jobs:
+  sync-releases:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout website repository
+        uses: actions/checkout@v4
+
+      - name: Fetch latest releases and download counts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const repo = "amralimokhtar-creator/Muhasabati-Releases";
+            const url = `https://api.github.com/repos/${repo}/releases?per_page=50`;
+            const updateUrl = `https://raw.githubusercontent.com/${repo}/main/update.json`;
+            const headers = {
+              "Accept": "application/vnd.github+json",
+              "User-Agent": "Muhasabati-Website-Sync"
+            };
+            if (process.env.GH_TOKEN) {
+              headers["Authorization"] = `Bearer ${process.env.GH_TOKEN}`;
+            }
+
+            let existingMap = {};
+            try {
+              const prev = JSON.parse(fs.readFileSync("data/releases.json", "utf8"));
+              for (const r of (prev.releases || [])) {
+                if (r.tag_name && r.body) existingMap[r.tag_name] = r.body;
+              }
+            } catch (_) {}
+
+            Promise.all([
+              fetch(url, { headers }).then((res) => {
+                if (!res.ok) throw new Error(`GitHub API error: ${res.status}`);
+                return res.json();
+              }),
+              fetch(updateUrl).then((res) => (res.ok ? res.json() : null)).catch(() => null)
+            ])
+              .then(([raw, liveUpdate]) => {
+                const published = (Array.isArray(raw) ? raw : []).filter((r) => !r.draft);
+                let totalDownloads = 0;
+                const liveVer = String(liveUpdate && liveUpdate.versionName || "").match(/(\d+\.\d+\.\d+)/)?.[1] || "";
+
+                const releases = published.map((r) => {
+                  const assets = (r.assets || []).map((a) => {
+                    const count = Number(a.download_count || 0);
+                    totalDownloads += count;
+                    return {
+                      name: a.name,
+                      size: Number(a.size || 0),
+                      download_count: count,
+                      browser_download_url: a.browser_download_url
+                    };
+                  });
+                  const ver = String(r.tag_name || "").match(/(\d+\.\d+\.\d+)/)?.[1] || "";
+                  let body = (r.body || "").trim();
+                  if (!body && liveVer && ver === liveVer && liveUpdate && liveUpdate.releaseNotes) {
+                    body = String(liveUpdate.releaseNotes).trim();
+                  }
+                  if (!body && existingMap[r.tag_name]) {
+                    body = existingMap[r.tag_name];
+                  }
+                  return {
+                    id: r.id,
+                    tag_name: r.tag_name,
+                    name: r.name || r.tag_name,
+                    published_at: r.published_at,
+                    html_url: r.html_url,
+                    prerelease: Boolean(r.prerelease),
+                    body,
+                    assets
+                  };
+                });
+
+                const payload = {
+                  repo,
+                  synced_at: new Date().toISOString(),
+                  total_downloads: totalDownloads,
+                  releases
+                };
+
+                fs.mkdirSync("data", { recursive: true });
+                fs.writeFileSync("data/releases.json", JSON.stringify(payload, null, 2) + "\n", "utf8");
+                console.log(`Synced ${releases.length} releases. Total downloads: ${totalDownloads}`);
+              })
+              .catch((err) => {
+                console.error(err);
+                process.exit(1);
+              });
+          '
+
+      - name: Commit updated releases.json if changed
+        run: |
+          git config user.name "Muhasabati Release Bot"
+          git config user.email "actions@github.com"
+          if ! git diff --quiet data/releases.json; then
+            git add data/releases.json
+            git commit -m "chore: auto-sync releases and download counts"
+            git push
+          else
+            echo "No changes to releases.json"
+          fi
