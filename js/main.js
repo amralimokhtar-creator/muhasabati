@@ -65,9 +65,32 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ── 3. تتبع القسم النشط في شريط التنقل ──
+  // ── 3. تتبع القسم النشط في شريط التنقل + مؤشر انزلاق سحري ──
   const sections = Array.from(document.querySelectorAll('section[id]'));
   const navAnchors = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
+  let navSlidingPill = null;
+  if (navLinks && !reducedMotion) {
+    navSlidingPill = document.createElement('span');
+    navSlidingPill.className = 'nav-sliding-pill';
+    navSlidingPill.setAttribute('aria-hidden', 'true');
+    navLinks.prepend(navSlidingPill);
+  }
+
+  const syncNavPill = () => {
+    if (!navLinks || !navSlidingPill || window.innerWidth <= 1080) {
+      if (navLinks) navLinks.classList.remove('has-pill');
+      return;
+    }
+    const activeLink = navLinks.querySelector('a.active') || navAnchors[0];
+    if (!activeLink) return;
+    const navRect = navLinks.getBoundingClientRect();
+    const linkRect = activeLink.getBoundingClientRect();
+    if (!linkRect.width) return;
+    navLinks.style.setProperty('--pill-x', `${(linkRect.left - navRect.left).toFixed(1)}px`);
+    navLinks.style.setProperty('--pill-w', `${linkRect.width.toFixed(1)}px`);
+    navLinks.classList.add('has-pill');
+  };
+
   if ('IntersectionObserver' in window && sections.length && navAnchors.length) {
     const navObserver = new IntersectionObserver(
       (entries) => {
@@ -77,6 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
             navAnchors.forEach((a) => {
               a.classList.toggle('active', a.getAttribute('href') === `#${id}`);
             });
+            syncNavPill();
           }
         });
       },
@@ -85,27 +109,70 @@ document.addEventListener('DOMContentLoaded', () => {
     sections.forEach((sec) => navObserver.observe(sec));
   }
 
-  // ── 4. تدرّج التأخير الزمني + الظهور التدريجي ──
-  document.querySelectorAll('.motivation-verses-grid .reveal, .pillars-grid .reveal, .stats-grid .stat-card').forEach((el, idx) => {
-    el.style.setProperty('--reveal-delay', `${(idx % 6) * 70}ms`);
+  navAnchors.forEach((a) => {
+    a.addEventListener('click', () => {
+      navAnchors.forEach((item) => item.classList.toggle('active', item === a));
+      syncNavPill();
+    });
   });
 
+  window.addEventListener('resize', syncNavPill, { passive: true });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(syncNavPill).catch(() => {});
+  }
+  requestAnimationFrame(syncNavPill);
+
+  // ── 4. حركة رفع لطيفة بالـ transform فقط عند التمرير (دون إخفاء أي عنصر) ──
   const revealEls = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window && revealEls.length && !reducedMotion) {
-    const revealObserver = new IntersectionObserver(
+  revealEls.forEach((el) => el.classList.add('visible'));
+
+  const liftTargets = document.querySelectorAll(
+    '.stat-card, .verse-motivation-card, .pillar-card, .latest-release-card, .install-step, .faq-item, .share-jariyah-card'
+  );
+  if ('IntersectionObserver' in window && liftTargets.length && !reducedMotion) {
+    liftTargets.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top > window.innerHeight * 0.96) {
+        el.classList.add('micro-lift');
+      }
+    });
+    const liftObserver = new IntersectionObserver(
       (entries, obs) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
+            entry.target.classList.add('lifted');
             obs.unobserve(entry.target);
           }
         });
       },
-      { rootMargin: '160px 0px', threshold: 0.02 }
+      { rootMargin: '80px 0px', threshold: 0.01 }
     );
-    revealEls.forEach((el) => revealObserver.observe(el));
-  } else {
-    revealEls.forEach((el) => el.classList.add('visible'));
+    document.querySelectorAll('.micro-lift').forEach((el) => liftObserver.observe(el));
+  }
+
+  // ── 4ب. إمالة ثلاثية الأبعاد هادئة لهاتف الواجهة الرئيسية بالماوس ──
+  const heroStage = document.querySelector('.phone-stage');
+  if (heroStage && !reducedMotion && window.matchMedia && window.matchMedia('(hover: hover)').matches) {
+    let tiltRaf = 0;
+    heroStage.addEventListener('pointermove', (e) => {
+      if (tiltRaf) return;
+      tiltRaf = requestAnimationFrame(() => {
+        tiltRaf = 0;
+        const rect = heroStage.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width;
+        const py = (e.clientY - rect.top) / rect.height;
+        const rx = ((0.5 - py) * 7.5).toFixed(2);
+        const ry = ((px - 0.5) * 7.5).toFixed(2);
+        heroStage.style.setProperty('--tilt-rx', `${rx}deg`);
+        heroStage.style.setProperty('--tilt-ry', `${ry}deg`);
+        heroStage.style.setProperty('--sheen-x', `${(px * 100).toFixed(1)}%`);
+        heroStage.style.setProperty('--sheen-y', `${(py * 100).toFixed(1)}%`);
+      });
+    }, { passive: true });
+    heroStage.addEventListener('pointerleave', () => {
+      heroStage.style.setProperty('--tilt-rx', '0deg');
+      heroStage.style.setProperty('--tilt-ry', '0deg');
+    });
   }
 
   // ── 5. عدّاد الأرقام المتحرك في شريط الإحصائيات ──
@@ -470,8 +537,8 @@ document.addEventListener('DOMContentLoaded', () => {
             setTimeout(() => {
               if (token !== loadToken) return;
               applyHeroUrl(url);
-              heroPhone.classList.remove('is-switching');
-            }, 140);
+              requestAnimationFrame(() => heroPhone.classList.remove('is-switching'));
+            }, 170);
           } else {
             applyHeroUrl(url);
           }

@@ -922,7 +922,8 @@
         <h3 class="pillar-panel-title">${escapeHtml(pillar.title)}</h3>
         <p class="pillar-panel-subtitle">${escapeHtml(pillar.subtitle)}</p>
 
-        <div class="pillar-subtabs-bar" role="tablist" aria-label="عرض شاشات أو تفاصيل المحور">
+        <div class="pillar-subtabs-bar" id="pillarSubtabsBar" role="tablist" aria-label="عرض شاشات أو تفاصيل المحور">
+          <span class="subtab-sliding-pill" aria-hidden="true"></span>
           <button type="button" class="pillar-subtab-btn${isScreens ? ' active' : ''}" data-subtab="screens" role="tab" aria-selected="${isScreens}">
             <span>📱 شاشات التطبيق</span>
             <span class="subtab-count">${shotsCount.toLocaleString('ar-EG')}</span>
@@ -934,22 +935,194 @@
         </div>
       </div>
 
-      <div class="pillar-detail-layout">
+      <div class="pillar-detail-layout" id="pillarDetailLayout">
         ${isScreens ? screensPaneHtml : detailsPaneHtml}
       </div>
     `;
+
+    const syncSubtabPill = () => {
+      const bar = document.getElementById('pillarSubtabsBar');
+      if (!bar) return;
+      const activeBtn = bar.querySelector('.pillar-subtab-btn.active');
+      if (!activeBtn) return;
+      const barRect = bar.getBoundingClientRect();
+      const btnRect = activeBtn.getBoundingClientRect();
+      if (!btnRect.width) return;
+      bar.style.setProperty('--subpill-x', `${(btnRect.left - barRect.left).toFixed(1)}px`);
+      bar.style.setProperty('--subpill-w', `${btnRect.width.toFixed(1)}px`);
+      bar.classList.add('has-subpill');
+    };
+
+    const hydrateDetailLayout = () => {
+      const layoutEl = document.getElementById('pillarDetailLayout');
+      if (!layoutEl) return;
+      const showScreens = activeSubTab === 'screens';
+      if (!showScreens && pillar.showRanksShowcase) {
+        bindRanks3DAndInspector(panel);
+      }
+
+      const track = document.getElementById('shotsCarouselTrack');
+      const cPrevBtn = document.getElementById('carouselPrevBtn');
+      const cNextBtn = document.getElementById('carouselNextBtn');
+      const dotsWrap = document.getElementById('shotsCarouselDots');
+      const posBadge = document.getElementById('shotsPosBadge');
+      let carouselIdx = 0;
+      let isDragging = false;
+      let movedPx = 0;
+
+      if (track && shotsCount > 0) {
+        const cards = Array.from(track.querySelectorAll('.shot-card'));
+
+        const setSpotlight = (idx) => {
+          carouselIdx = Math.max(0, Math.min(shotsCount - 1, idx));
+          cards.forEach((c, i) => c.classList.toggle('is-spotlight', i === carouselIdx));
+          if (dotsWrap) {
+            dotsWrap.querySelectorAll('.carousel-dot').forEach((d, i) => d.classList.toggle('active', i === carouselIdx));
+          }
+          if (posBadge) {
+            posBadge.textContent = `${(carouselIdx + 1).toLocaleString('ar-EG')} / ${shotsCount.toLocaleString('ar-EG')}`;
+          }
+        };
+
+        const goToCarouselShot = (idx) => {
+          setSpotlight(idx);
+          const target = cards[carouselIdx];
+          if (!target) return;
+          const trackRect = track.getBoundingClientRect();
+          const cardRect = target.getBoundingClientRect();
+          const delta = (cardRect.left + cardRect.width / 2) - (trackRect.left + trackRect.width / 2);
+          if (Math.abs(delta) > 2) {
+            track.scrollBy({ left: delta, behavior: 'smooth' });
+          }
+        };
+
+        if (cPrevBtn) {
+          cPrevBtn.addEventListener('click', () => {
+            goToCarouselShot((carouselIdx - 1 + shotsCount) % shotsCount);
+          });
+        }
+        if (cNextBtn) {
+          cNextBtn.addEventListener('click', () => {
+            goToCarouselShot((carouselIdx + 1) % shotsCount);
+          });
+        }
+        if (dotsWrap) {
+          dotsWrap.querySelectorAll('[data-carousel-dot]').forEach((dot) => {
+            dot.addEventListener('click', () => {
+              goToCarouselShot(Number(dot.getAttribute('data-carousel-dot') || 0));
+            });
+          });
+        }
+
+        let scrollRaf = 0;
+        track.addEventListener('scroll', () => {
+          if (scrollRaf) return;
+          scrollRaf = requestAnimationFrame(() => {
+            scrollRaf = 0;
+            const trackRect = track.getBoundingClientRect();
+            const center = trackRect.left + trackRect.width / 2;
+            let bestIdx = carouselIdx;
+            let bestDist = Infinity;
+            cards.forEach((c, i) => {
+              const r = c.getBoundingClientRect();
+              const d = Math.abs((r.left + r.width / 2) - center);
+              if (d < bestDist) {
+                bestDist = d;
+                bestIdx = i;
+              }
+            });
+            setSpotlight(bestIdx);
+          });
+        }, { passive: true });
+
+        let startX = 0;
+        let startScroll = 0;
+        track.addEventListener('pointerdown', (e) => {
+          if (e.pointerType !== 'mouse' || e.button !== 0) return;
+          isDragging = true;
+          movedPx = 0;
+          startX = e.clientX;
+          startScroll = track.scrollLeft;
+          track.classList.add('is-dragging');
+        });
+        window.addEventListener('pointermove', (e) => {
+          if (!isDragging) return;
+          const dx = e.clientX - startX;
+          movedPx = Math.max(movedPx, Math.abs(dx));
+          track.scrollLeft = startScroll - dx;
+        });
+        window.addEventListener('pointerup', () => {
+          if (!isDragging) return;
+          isDragging = false;
+          track.classList.remove('is-dragging');
+          setTimeout(() => { movedPx = 0; }, 40);
+        });
+      }
+
+      layoutEl.querySelectorAll('[data-open-lightbox]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openLightbox(Number(btn.getAttribute('data-open-lightbox') || 0));
+        });
+      });
+
+      const loadShotImg = (img) => {
+        if (img.dataset.loadedStarted === '1') return;
+        img.dataset.loadedStarted = '1';
+        const code = img.getAttribute('data-shot-code');
+        const file = img.getAttribute('data-shot-file');
+        const wrap = img.parentElement;
+        if (!code || !wrap) return;
+        attachScreenshotLoader(
+          img,
+          { code, file },
+          () => {
+            img.style.display = 'block';
+            wrap.classList.remove('is-error');
+            wrap.classList.add('has-real-image');
+          },
+          () => {
+            img.style.display = 'none';
+            wrap.classList.remove('has-real-image');
+            wrap.classList.add('is-error');
+          }
+        );
+      };
+
+      layoutEl.querySelectorAll('.shot-img').forEach((img) => {
+        loadShotImg(img);
+        img.addEventListener('click', () => {
+          if (movedPx > 8) return;
+          const fig = img.closest('[data-shot-index]');
+          if (fig) openLightbox(Number(fig.getAttribute('data-shot-index') || 0));
+        });
+      });
+    };
 
     panel.querySelectorAll('[data-subtab]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const nextTab = btn.getAttribute('data-subtab') || 'screens';
         if (nextTab === activeSubTab) return;
         activeSubTab = nextTab;
-        renderActivePillar();
+        const showScreens = activeSubTab === 'screens';
+        panel.querySelectorAll('[data-subtab]').forEach((b) => {
+          const active = (b.getAttribute('data-subtab') || 'screens') === activeSubTab;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        syncSubtabPill();
+        const layoutEl = document.getElementById('pillarDetailLayout');
+        if (layoutEl) {
+          layoutEl.innerHTML = showScreens ? screensPaneHtml : detailsPaneHtml;
+          hydrateDetailLayout();
+        }
       });
     });
 
-    if (!isScreens && pillar.showRanksShowcase) {
-      bindRanks3DAndInspector(panel);
+    hydrateDetailLayout();
+    requestAnimationFrame(syncSubtabPill);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(syncSubtabPill).catch(() => {});
     }
 
     void panel.offsetWidth;
@@ -963,146 +1136,6 @@
     if (nextBtn) {
       nextBtn.addEventListener('click', () => selectPillar(nextIdx, true));
     }
-
-    // ── تحكم شريط اللقطات الأفقي الواحد (أسهم + نقاط + سحب + تمييز النشطة) ──
-    const track = document.getElementById('shotsCarouselTrack');
-    const cPrevBtn = document.getElementById('carouselPrevBtn');
-    const cNextBtn = document.getElementById('carouselNextBtn');
-    const dotsWrap = document.getElementById('shotsCarouselDots');
-    const posBadge = document.getElementById('shotsPosBadge');
-    let carouselIdx = 0;
-    let isDragging = false;
-    let movedPx = 0;
-
-    if (track && shotsCount > 0) {
-      const cards = Array.from(track.querySelectorAll('.shot-card'));
-
-      const setSpotlight = (idx) => {
-        carouselIdx = Math.max(0, Math.min(shotsCount - 1, idx));
-        cards.forEach((c, i) => c.classList.toggle('is-spotlight', i === carouselIdx));
-        if (dotsWrap) {
-          dotsWrap.querySelectorAll('.carousel-dot').forEach((d, i) => d.classList.toggle('active', i === carouselIdx));
-        }
-        if (posBadge) {
-          posBadge.textContent = `${(carouselIdx + 1).toLocaleString('ar-EG')} / ${shotsCount.toLocaleString('ar-EG')}`;
-        }
-      };
-
-      const goToCarouselShot = (idx) => {
-        setSpotlight(idx);
-        const target = cards[carouselIdx];
-        if (!target) return;
-        const trackRect = track.getBoundingClientRect();
-        const cardRect = target.getBoundingClientRect();
-        const delta = (cardRect.left + cardRect.width / 2) - (trackRect.left + trackRect.width / 2);
-        if (Math.abs(delta) > 2) {
-          track.scrollBy({ left: delta, behavior: 'smooth' });
-        }
-      };
-
-      if (cPrevBtn) {
-        cPrevBtn.addEventListener('click', () => {
-          goToCarouselShot((carouselIdx - 1 + shotsCount) % shotsCount);
-        });
-      }
-      if (cNextBtn) {
-        cNextBtn.addEventListener('click', () => {
-          goToCarouselShot((carouselIdx + 1) % shotsCount);
-        });
-      }
-      if (dotsWrap) {
-        dotsWrap.querySelectorAll('[data-carousel-dot]').forEach((dot) => {
-          dot.addEventListener('click', () => {
-            goToCarouselShot(Number(dot.getAttribute('data-carousel-dot') || 0));
-          });
-        });
-      }
-
-      // مزامنة المؤشر أثناء التمرير اليدوي بالماوس أو اللمس
-      let scrollRaf = 0;
-      track.addEventListener('scroll', () => {
-        if (scrollRaf) return;
-        scrollRaf = requestAnimationFrame(() => {
-          scrollRaf = 0;
-          const trackRect = track.getBoundingClientRect();
-          const center = trackRect.left + trackRect.width / 2;
-          let bestIdx = carouselIdx;
-          let bestDist = Infinity;
-          cards.forEach((c, i) => {
-            const r = c.getBoundingClientRect();
-            const d = Math.abs((r.left + r.width / 2) - center);
-            if (d < bestDist) {
-              bestDist = d;
-              bestIdx = i;
-            }
-          });
-          setSpotlight(bestIdx);
-        });
-      }, { passive: true });
-
-      // دعم السحب السلس بالفأرة على الديسكتوب دون تعطيل النقر على التكبير
-      let startX = 0;
-      let startScroll = 0;
-      track.addEventListener('pointerdown', (e) => {
-        if (e.pointerType !== 'mouse' || e.button !== 0) return;
-        isDragging = true;
-        movedPx = 0;
-        startX = e.clientX;
-        startScroll = track.scrollLeft;
-        track.classList.add('is-dragging');
-      });
-      window.addEventListener('pointermove', (e) => {
-        if (!isDragging) return;
-        const dx = e.clientX - startX;
-        movedPx = Math.max(movedPx, Math.abs(dx));
-        track.scrollLeft = startScroll - dx;
-      });
-      window.addEventListener('pointerup', () => {
-        if (!isDragging) return;
-        isDragging = false;
-        track.classList.remove('is-dragging');
-        setTimeout(() => { movedPx = 0; }, 40);
-      });
-    }
-
-    panel.querySelectorAll('[data-open-lightbox]').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        openLightbox(Number(btn.getAttribute('data-open-lightbox') || 0));
-      });
-    });
-
-    const loadShotImg = (img) => {
-      if (img.dataset.loadedStarted === '1') return;
-      img.dataset.loadedStarted = '1';
-      const code = img.getAttribute('data-shot-code');
-      const file = img.getAttribute('data-shot-file');
-      const wrap = img.parentElement;
-      if (!code || !wrap) return;
-      attachScreenshotLoader(
-        img,
-        { code, file },
-        () => {
-          img.style.display = 'block';
-          wrap.classList.remove('is-error');
-          wrap.classList.add('has-real-image');
-        },
-        () => {
-          img.style.display = 'none';
-          wrap.classList.remove('has-real-image');
-          wrap.classList.add('is-error');
-        }
-      );
-    };
-
-    panel.querySelectorAll('.shot-img').forEach((img) => {
-      loadShotImg(img);
-      img.addEventListener('click', () => {
-        if (movedPx > 8) return;
-        const fig = img.closest('[data-shot-index]');
-        if (fig) openLightbox(Number(fig.getAttribute('data-shot-index') || 0));
-      });
-    });
   }
 
   function selectPillar(index, scrollPanelIntoView = false, forcedSubTab = null) {
@@ -1136,7 +1169,7 @@
   }
 
   // ── عارض اللقطات المكبّر (Lightbox) ──
-  function updateLightboxView() {
+  function updateLightboxView(dir = 0) {
     const modal = document.getElementById('screenshotLightbox');
     if (!modal || !allScreenshotsFlat.length) return;
     const item = allScreenshotsFlat[lightboxIndex];
@@ -1153,6 +1186,7 @@
     }
 
     if (imgEl && placeholderEl) {
+      imgEl.classList.remove('slide-next', 'slide-prev');
       imgEl.style.display = 'none';
       imgEl.removeAttribute('src');
       placeholderEl.style.display = 'none';
@@ -1163,6 +1197,13 @@
         () => {
           imgEl.style.display = 'block';
           placeholderEl.style.display = 'none';
+          if (dir > 0) {
+            void imgEl.offsetWidth;
+            imgEl.classList.add('slide-next');
+          } else if (dir < 0) {
+            void imgEl.offsetWidth;
+            imgEl.classList.add('slide-prev');
+          }
         },
         () => {
           imgEl.style.display = 'none';
@@ -1250,13 +1291,13 @@
     if (prevBtn) {
       prevBtn.addEventListener('click', () => {
         lightboxIndex = (lightboxIndex - 1 + allScreenshotsFlat.length) % allScreenshotsFlat.length;
-        updateLightboxView();
+        updateLightboxView(-1);
       });
     }
     if (nextBtn) {
       nextBtn.addEventListener('click', () => {
         lightboxIndex = (lightboxIndex + 1) % allScreenshotsFlat.length;
-        updateLightboxView();
+        updateLightboxView(1);
       });
     }
     if (modal) {
@@ -1269,10 +1310,10 @@
       if (e.key === 'Escape') closeLightbox();
       else if (e.key === 'ArrowLeft') {
         lightboxIndex = (lightboxIndex + 1) % allScreenshotsFlat.length;
-        updateLightboxView();
+        updateLightboxView(1);
       } else if (e.key === 'ArrowRight') {
         lightboxIndex = (lightboxIndex - 1 + allScreenshotsFlat.length) % allScreenshotsFlat.length;
-        updateLightboxView();
+        updateLightboxView(-1);
       }
     });
   }
