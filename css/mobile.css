@@ -480,24 +480,24 @@ body.m-kb-open .m-bottom-nav {
 
 .m-theme-pills {
   width: 100%;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 5px;
 }
 
 .m-theme-pill {
+  flex: 1 1 auto;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text-secondary);
   border-radius: 999px;
-  padding: 5px 4px;
+  padding: 5px 9px;
   font-family: inherit;
   font-size: 0.68rem;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   transition: transform 0.16s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
@@ -554,7 +554,7 @@ body.m-kb-open .m-bottom-nav {
 .m-mini-stats-bar {
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: 0.85fr 1.35fr 0.9fr;
   gap: 6px;
   padding-top: 8px;
   border-top: 1px solid var(--border);
@@ -565,14 +565,18 @@ body.m-kb-open .m-bottom-nav {
   flex-direction: column;
   align-items: center;
   gap: 1px;
+  min-width: 0;
 }
 
 .m-mini-stat strong {
-  font-size: clamp(0.74rem, 3.2vw, 0.86rem);
+  font-size: clamp(0.68rem, 3vw, 0.84rem);
   font-weight: 800;
   color: var(--text-primary);
   line-height: 1.2;
   white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .m-mini-stat span {
@@ -1556,6 +1560,12 @@ body.m-kb-open .m-bottom-nav {
 .m-faq-list .faq-item { border-radius: 16px; }
 .m-faq-list .faq-item summary { padding: 13px 14px; font-size: 0.86rem; }
 .m-faq-list .faq-answer { padding: 0 14px 13px; font-size: 0.8rem; line-height: 1.62; }
+
+.m-tab-view .latest-badges-row,
+.m-tab-view .apk-trust-pill-row,
+.m-tab-view .latest-meta-row {
+  justify-content: flex-start;
+}
 
 .m-tab-view .latest-release-card,
 .m-tab-view .install-guide-card,

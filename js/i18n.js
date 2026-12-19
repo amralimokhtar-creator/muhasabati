@@ -5,7 +5,7 @@
  */
 (function () {
   const STORAGE_KEY = 'muhasabati_web_lang';
-  const EN_SCRIPT_SRC = 'js/i18n-en.min.js?v=29';
+  const EN_SCRIPT_SRC = 'js/i18n-en.min.js?v=30';
   const DEFAULT_LANG = 'ar';
 
   let currentLang = DEFAULT_LANG;

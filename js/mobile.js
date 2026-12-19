@@ -100,11 +100,35 @@
   }
 
   // ── 2. عدّاد الأرقام الحي الناعم ──
-  function animateCounters() {
-    if (reducedMotion) return;
+  function syncLocalizedDigits() {
     document.querySelectorAll('[data-count-to]').forEach((el) => {
       const target = Number(el.getAttribute('data-count-to') || 0);
-      if (!target || target <= 0) return;
+      if (Number.isFinite(target)) el.textContent = fmtNum(target);
+    });
+    const dlEl = document.getElementById('heroDownloadsCount');
+    if (dlEl && dlEl.dataset.rawCount) {
+      dlEl.textContent = fmtNum(Number(dlEl.dataset.rawCount));
+    } else if (dlEl) {
+      const arMap = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9' };
+      const cleaned = dlEl.textContent.replace(/[٠-٩]/g, (d) => arMap[d]).replace(/[^\d]/g, '');
+      if (cleaned) {
+        dlEl.dataset.rawCount = cleaned;
+        dlEl.textContent = fmtNum(Number(cleaned));
+      }
+    }
+  }
+
+  function animateCounters() {
+    if (reducedMotion) {
+      syncLocalizedDigits();
+      return;
+    }
+    document.querySelectorAll('[data-count-to]').forEach((el) => {
+      const target = Number(el.getAttribute('data-count-to') || 0);
+      if (!target || target <= 0) {
+        el.textContent = fmtNum(0);
+        return;
+      }
       const start = performance.now();
       const dur = 680;
       const tick = (now) => {
@@ -115,6 +139,7 @@
       };
       requestAnimationFrame(tick);
     });
+    syncLocalizedDigits();
   }
 
   // ── 3. شريط أبرز ٣ مميزات + شبكة بطاقات 3×4 (12 محوراً) ──
@@ -764,6 +789,7 @@
     window.addEventListener('muhasabati:langchange', () => {
       renderPillarsGrid();
       syncNavPill(false);
+      syncLocalizedDigits();
       if (document.getElementById('mPillarSheet')?.classList.contains('open')) {
         renderPillarSheetContent();
       }
