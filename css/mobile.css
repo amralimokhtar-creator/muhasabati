@@ -4,7 +4,7 @@
    ========================================================================== */
 
 :root {
-  --m-header-h: 56px;
+  --m-header-h: 60px;
   --m-nav-h: 64px;
   --m-safe-top: env(safe-area-inset-top, 0px);
   --m-safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -41,6 +41,7 @@ body.mobile-shell-body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  height: 60px;
   height: calc(var(--m-header-h) + var(--m-safe-top));
   padding: var(--m-safe-top) 12px 0;
   background: var(--surface-glass);
@@ -81,8 +82,8 @@ body.mobile-shell-body {
   font-family: 'JameelNoori', 'Alexandria', serif;
   font-size: 1.38rem;
   color: var(--primary-deep);
-  line-height: 1.15;
-  padding-bottom: 2px;
+  line-height: 1.28;
+  padding-bottom: 6px;
 }
 
 [data-theme="dark"] .m-brand-name,
