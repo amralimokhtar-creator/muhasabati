@@ -442,14 +442,17 @@
       }
     }
 
+    const isLtr = document.documentElement.dir === 'ltr';
+    const backArrowEl = document.getElementById('mSheetBackArrow');
+    if (backArrowEl) backArrowEl.textContent = isLtr ? '←' : '→';
     const prevBtn = document.getElementById('mSheetPrevPillar');
     const nextBtn = document.getElementById('mSheetNextPillar');
     if (prevBtn) {
-      prevBtn.textContent = `→ ${pillars[prevIdx].tabLabel}`;
+      prevBtn.textContent = isLtr ? `← ${pillars[prevIdx].tabLabel}` : `→ ${pillars[prevIdx].tabLabel}`;
       prevBtn.onclick = () => openPillarSheet(prevIdx, activeSheetSubTab);
     }
     if (nextBtn) {
-      nextBtn.textContent = `${pillars[nextIdx].tabLabel} ←`;
+      nextBtn.textContent = isLtr ? `${pillars[nextIdx].tabLabel} →` : `${pillars[nextIdx].tabLabel} ←`;
       nextBtn.onclick = () => openPillarSheet(nextIdx, activeSheetSubTab);
     }
   }
@@ -790,6 +793,8 @@
       renderPillarsGrid();
       syncNavPill(false);
       syncLocalizedDigits();
+      const ba = document.getElementById('mSheetBackArrow');
+      if (ba) ba.textContent = document.documentElement.dir === 'ltr' ? '←' : '→';
       if (document.getElementById('mPillarSheet')?.classList.contains('open')) {
         renderPillarSheetContent();
       }

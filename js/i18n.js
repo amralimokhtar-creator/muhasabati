@@ -5,7 +5,7 @@
  */
 (function () {
   const STORAGE_KEY = 'muhasabati_web_lang';
-  const EN_SCRIPT_SRC = 'js/i18n-en.min.js?v=30';
+  const EN_SCRIPT_SRC = 'js/i18n-en.min.js?v=31';
   const DEFAULT_LANG = 'ar';
 
   let currentLang = DEFAULT_LANG;
@@ -201,8 +201,13 @@
 
   function t(key, arFallback, vars) {
     const en = getEnData();
-    if (currentLang === 'en' && en && en.ui && Object.prototype.hasOwnProperty.call(en.ui, key)) {
-      return interpolate(en.ui[key], vars);
+    if (currentLang === 'en' && en) {
+      if (en.ui && Object.prototype.hasOwnProperty.call(en.ui, key)) {
+        return interpolate(en.ui[key], vars);
+      }
+      if (en.dom && Object.prototype.hasOwnProperty.call(en.dom, key)) {
+        return interpolate(en.dom[key], vars);
+      }
     }
     return interpolate(arFallback, vars);
   }

@@ -1,15 +1,15 @@
 /* Service Worker لموقع مُحَاسَبَتِي الرسمي — تحديث فوري للكود (HTML/CSS/JS) وتخزين سريع للأصول */
-const CACHE_NAME = 'muhasabati-web-v1.4.4-pwa30';
+const CACHE_NAME = 'muhasabati-web-v1.4.4-pwa31';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './mobile.html',
   './privacy.html',
   './manifest.webmanifest',
-  './css/styles.min.css?v=30',
-  './css/mobile.min.css?v=30',
-  './js/app.min.js?v=30',
-  './js/mobile-app.min.js?v=30',
+  './css/styles.min.css?v=31',
+  './css/mobile.min.css?v=31',
+  './js/app.min.js?v=31',
+  './js/mobile-app.min.js?v=31',
   './js/i18n.js?v=18',
   './js/theme.js?v=18',
   './js/main.js?v=18',
