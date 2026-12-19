@@ -221,6 +221,7 @@ window.MUHASABATI_EN = {
     'mobile.prev_shot': 'Previous screenshot',
     'mobile.next_shot': 'Next screenshot',
     'mobile.swipe_hint': 'Swipe left or right',
+    'mobile.stat_pillars': 'Complete Pillars',
     'footer.copyright_html': '© <span id="footerYear">2026</span> Muhasabati App — All rights reserved.',
     'footer.made_with': 'Crafted with care to serve every Muslim daily • Ad-free forever',
     'footer.back_home_link': 'Return to Main Website',
