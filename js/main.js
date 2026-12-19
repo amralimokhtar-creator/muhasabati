@@ -266,28 +266,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }, { passive: true });
   }
 
-  // ── 7. التكيّف الذكي حسب جهاز الزائر (تجنّب التكرار على الكمبيوتر وإبراز التحميل على أندرويد) ──
-  const heroSec = document.getElementById('hero');
-  const deviceHint = document.getElementById('deviceSmartHint');
-  const isAndroid = /Android/i.test(navigator.userAgent || '');
-  if (heroSec) {
-    heroSec.setAttribute('data-device', isAndroid ? 'android' : 'desktop');
-  }
+  // ── 7. مساعدات التوطين والأرقام وزر التبديل لنسخة الهاتف ──
   const i18n = () => window.MuhasabatiI18n;
   const t = (key, arFallback, vars) => (i18n() ? i18n().t(key, arFallback, vars) : arFallback);
   const fmtNum = (val, opts) => (i18n() ? i18n().formatNumber(val, opts) : Number(val).toLocaleString('ar-EG', opts));
 
-  const renderAndroidHint = () => {
-    if (!deviceHint) return;
-    if (isAndroid) {
-      deviceHint.hidden = false;
-      deviceHint.className = 'device-smart-hint is-android';
-      deviceHint.innerHTML = `<span>${t('main.android_hint', '📱 تتصفّح من هاتف أندرويد — اضغط للتحميل والتثبيت المباشر الآن')}</span>`;
-    } else {
-      deviceHint.hidden = true;
-    }
-  };
-  renderAndroidHint();
+  document.querySelectorAll('[data-switch-view="mobile"]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      try {
+        localStorage.setItem('muhasabati_view_mode', 'mobile');
+      } catch (_) {}
+      const lang = document.documentElement.lang === 'en' ? '&lang=en' : '';
+      window.location.href = `mobile.html?view=mobile${lang}`;
+    });
+  });
 
   // ── 8. البحث الذكي الفوري في المميزات والأسئلة (Ctrl + K) ──
   const searchModal = document.getElementById('quickSearchModal');
@@ -533,7 +526,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.addEventListener('muhasabati:langchange', () => {
     searchIndexCache = null;
-    renderAndroidHint();
     syncShareUrlChip();
     updateFooterYear();
     statNumEls.forEach((el) => {

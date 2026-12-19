@@ -1506,7 +1506,11 @@
 
   window.MuhasabatiEncyclopedia = {
     pillars: PILLARS,
+    icons: PILLAR_ICONS,
+    ranks: RANKS,
     getLocalizedPillars,
+    getLocalizedRanks,
+    getThumbPath,
     selectPillar,
     highlightFeature
   };
@@ -1520,6 +1524,7 @@
   });
 
   function scheduleRemainingScreenshotsWarmup() {
+    if (!document.getElementById('featuresContainer')) return;
     // تجنب استهلاك شبكة الهاتف بتحميل كل ٤٤ مصغرة دفعة واحدة؛ نُحمّل المحور التالي فقط بعد هدوء التحميل
     scheduleAdjacentPillarPrefetch(activePillarIndex, 1800);
   }
