@@ -147,7 +147,7 @@
         const isNew = p.id === 'qadaa';
         const isHl = isNew || p.id === 'quran' || p.id === 'accountability';
         return `
-        <button type="button" class="m-pillar-tile${isHl ? ' is-highlight' : ''}" data-open-pillar="${idx}" style="animation-delay:${Math.min(idx * 24, 240)}ms">
+        <button type="button" class="m-pillar-tile${isHl ? ' is-highlight' : ''}" data-open-pillar="${idx}" style="animation-delay:${Math.min(idx * 14, 140)}ms">
           ${isNew ? `<span class="m-tile-new">${esc(t('mobile.badge_new', 'جديد'))}</span>` : ''}
           <span class="m-tile-count">${fmtNum((p.screenshots || []).length)}</span>
           <span class="m-tile-icon" aria-hidden="true">${icons[p.id] || ''}</span>
@@ -268,7 +268,7 @@
                   ${shots
                     .map((s, i) => {
                       const thumb = enc().getThumbPath ? enc().getThumbPath(s.file) : s.file;
-                      return `<button type="button" class="m-thumb-btn${i === 0 ? ' active' : ''}" data-thumb-i="${i}" aria-label="${esc(s.title)}"><img src="${esc(thumb)}" alt="" loading="lazy" decoding="async"></button>`;
+                      return `<button type="button" class="m-thumb-btn${i === 0 ? ' active' : ''}" data-thumb-i="${i}" aria-label="${esc(s.title)}"><img src="${esc(thumb)}" alt="" loading="eager" decoding="async"></button>`;
                     })
                     .join('')}
                 </div>`
