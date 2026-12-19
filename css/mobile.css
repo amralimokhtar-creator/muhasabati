@@ -82,8 +82,8 @@ body.mobile-shell-body {
   font-family: 'JameelNoori', 'Alexandria', serif;
   font-size: 1.38rem;
   color: var(--primary-deep);
-  line-height: 1.28;
-  padding-bottom: 6px;
+  line-height: 1.4;
+  padding: 2px 4px 8px;
 }
 
 [data-theme="dark"] .m-brand-name,
@@ -317,8 +317,10 @@ body.m-kb-open .m-bottom-nav {
   font-family: 'JameelNoori', 'Alexandria', serif;
   font-size: clamp(2.35rem, 11vw, 3.1rem);
   font-weight: 400;
-  line-height: 1.22;
-  padding-bottom: 4px;
+  line-height: 1.6;
+  padding: 8px 10px 28px;
+  margin: -10px -10px -24px;
+  overflow: visible;
   background: linear-gradient(120deg, var(--primary-deep) 0%, var(--primary) 55%, #E7C968 100%);
   -webkit-background-clip: text;
   background-clip: text;
