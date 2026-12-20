@@ -662,11 +662,23 @@ button {
   line-height: 1.6;
   padding: 8px 16px 34px;
   margin: -8px -16px -24px;
-  background: linear-gradient(110deg, var(--primary) 0%, #F5DA7F 42%, var(--primary) 65%, #A68218 100%);
-  background-size: 220% auto;
+  background: linear-gradient(
+    110deg,
+    var(--primary-deep) 0%,
+    var(--primary) 34%,
+    #F7E08E 47%,
+    #FFF6CC 50%,
+    #F5DA7F 53%,
+    var(--primary) 66%,
+    var(--primary-deep) 100%
+  );
+  background-size: 240% auto;
+  background-position: 100% center;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  animation: goldShimmer 5.6s ease-in-out infinite;
+  will-change: background-position;
 }
 
 .hero-brand-subtitle {
@@ -851,15 +863,40 @@ button {
   gap: 16px;
 }
 
+.phone-float-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: phoneAmbientFloat 6.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.phone-float-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -18px -22px;
+  border-radius: 56px;
+  background: radial-gradient(circle at 50% 42%, rgba(212, 175, 55, 0.24) 0%, rgba(212, 175, 55, 0.08) 44%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+  animation: phoneAuraPulse 6.8s ease-in-out infinite;
+}
+
+.phone-float-wrap:hover {
+  animation-play-state: paused;
+}
+
 .phone-stage {
   position: relative;
+  z-index: 1;
   width: min(320px, 86vw);
   padding: 10px;
   border-radius: 38px;
   background: linear-gradient(145deg, var(--phone-bezel) 0%, #11151C 100%);
   border: 2px solid var(--primary-border);
   box-shadow: var(--shadow-md), 0 0 44px rgba(212, 175, 55, 0.16);
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
 }
 
 .phone-stage::after {
@@ -895,6 +932,24 @@ button {
   align-items: center;
   justify-content: center;
   transition: background 0.28s ease;
+}
+
+.phone-screen::after {
+  content: "";
+  position: absolute;
+  inset: -20% -60%;
+  background: linear-gradient(
+    112deg,
+    transparent 38%,
+    rgba(255, 248, 224, 0.10) 46%,
+    rgba(255, 252, 238, 0.28) 50%,
+    rgba(255, 248, 224, 0.10) 54%,
+    transparent 62%
+  );
+  transform: translate3d(-65%, 0, 0);
+  animation: phoneGlassSheen 7.4s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 3;
 }
 
 .phone-screen .hero-real-shot {
@@ -4242,13 +4297,40 @@ button {
 }
 
 @keyframes goldShimmer {
-  0% { background-position: 200% center; }
-  100% { background-position: -200% center; }
+  0%, 100% { background-position: 100% center; }
+  50% { background-position: 0% center; }
 }
 
 @keyframes phoneFloat {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-9px); }
+}
+
+@keyframes phoneAmbientFloat {
+  0%, 100% {
+    transform: perspective(1100px) translate3d(0, 0, 0) rotateY(-2.8deg) rotateX(1.2deg) rotateZ(-0.45deg);
+  }
+  25% {
+    transform: perspective(1100px) translate3d(0, -8px, 0) rotateY(0.5deg) rotateX(2deg) rotateZ(0deg);
+  }
+  50% {
+    transform: perspective(1100px) translate3d(0, -12px, 0) rotateY(3.2deg) rotateX(-1deg) rotateZ(0.5deg);
+  }
+  75% {
+    transform: perspective(1100px) translate3d(0, -5px, 0) rotateY(-0.6deg) rotateX(-1.8deg) rotateZ(0.15deg);
+  }
+}
+
+@keyframes phoneAuraPulse {
+  0%, 100% { opacity: 0.72; transform: scale(0.96); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+
+@keyframes phoneGlassSheen {
+  0%, 18% { transform: translate3d(-65%, 0, 0); opacity: 0; }
+  26% { opacity: 1; }
+  52% { transform: translate3d(65%, 0, 0); opacity: 0.85; }
+  58%, 100% { transform: translate3d(65%, 0, 0); opacity: 0; }
 }
 
 @keyframes glowPulse {
@@ -4290,6 +4372,9 @@ button {
   .islamic-bg-pattern,
   .hero-glow,
   .hero-title-brand,
+  .phone-float-wrap,
+  .phone-float-wrap::before,
+  .phone-screen::after,
   .phone-stage,
   .hero-pill .dot::after,
   .sync-dot::after,

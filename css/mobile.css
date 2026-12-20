@@ -383,10 +383,28 @@ body.m-kb-open .m-bottom-nav {
   padding: 8px 2px 24px;
   margin: -6px -2px 0;
   overflow: visible;
-  background: linear-gradient(120deg, var(--primary-deep) 0%, var(--primary) 55%, #E7C968 100%);
+  background: linear-gradient(
+    110deg,
+    var(--primary-deep) 0%,
+    var(--primary) 34%,
+    #F7E08E 47%,
+    #FFF6CC 50%,
+    #F5DA7F 53%,
+    var(--primary) 66%,
+    var(--primary-deep) 100%
+  );
+  background-size: 240% auto;
+  background-position: 100% center;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  animation: mGoldShimmer 5.6s ease-in-out infinite;
+  will-change: background-position;
+}
+
+@keyframes mGoldShimmer {
+  0%, 100% { background-position: 100% center; }
+  50% { background-position: 0% center; }
 }
 
 .m-hero-sub {
@@ -439,12 +457,13 @@ body.m-kb-open .m-bottom-nav {
   border: 1.4px solid rgba(212, 175, 55, 0.62);
   box-shadow: 0 14px 30px rgba(15, 23, 42, 0.22), 0 4px 12px rgba(212, 175, 55, 0.16);
   flex-shrink: 0;
-  animation: mPhoneFloat 4.6s ease-in-out infinite;
+  animation: mPhoneFloat 6.2s ease-in-out infinite;
+  will-change: transform;
 }
 
 @keyframes mPhoneFloat {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(0, -4px, 0); }
+  0%, 100% { transform: perspective(760px) translate3d(0, 0, 0) rotateY(-4deg) rotateX(1.5deg) rotateZ(-0.8deg); }
+  50% { transform: perspective(760px) translate3d(0, -7px, 0) rotateY(4.5deg) rotateX(-1.4deg) rotateZ(0.9deg); }
 }
 
 .m-hero-phone::before {
@@ -458,10 +477,36 @@ body.m-kb-open .m-bottom-nav {
 }
 
 .m-hero-phone-screen {
+  position: relative;
   border-radius: 17px;
   overflow: hidden;
   aspect-ratio: 9 / 19.5;
   background: var(--bg-elevated);
+}
+
+.m-hero-phone-screen::after {
+  content: "";
+  position: absolute;
+  inset: -20% -65%;
+  background: linear-gradient(
+    112deg,
+    transparent 38%,
+    rgba(255, 248, 224, 0.12) 46%,
+    rgba(255, 252, 238, 0.30) 50%,
+    rgba(255, 248, 224, 0.12) 54%,
+    transparent 62%
+  );
+  transform: translate3d(-65%, 0, 0);
+  animation: mPhoneGlassSheen 7.4s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+
+@keyframes mPhoneGlassSheen {
+  0%, 20% { transform: translate3d(-65%, 0, 0); opacity: 0; }
+  28% { opacity: 1; }
+  54% { transform: translate3d(65%, 0, 0); opacity: 0.85; }
+  60%, 100% { transform: translate3d(65%, 0, 0); opacity: 0; }
 }
 
 .m-hero-phone-screen img {
@@ -1680,7 +1725,9 @@ body.m-kb-open .m-bottom-nav {
 
 /* احترام إعداد تقليل الحركة */
 @media (prefers-reduced-motion: reduce) {
+  .m-hero-title,
   .m-hero-phone,
+  .m-hero-phone-screen::after,
   .m-dot-live,
   .m-hero-cta-pair .btn-primary::after,
   .m-tab-view.active,
