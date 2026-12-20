@@ -448,6 +448,10 @@
   function renderReleaseMarkdown(markdown) {
     const raw = String(markdown || '')
       .replace(/\/n(?=\s*[\d\u0660-\u0669\-•*\u{1F300}-\u{1FAFF}\u0600-\u06FF])/gu, '\n')
+      .replace(/([0-9])\uFE0F?\u20E3/g, '$1.')
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B05}-\u{2B07}\u{2B50}\u{2B55}\u{23F0}-\u{23FF}\u{20E3}\u{FE0F}]/gu, '')
+      .replace(/⬅/g, '←')
+      .replace(/[ \t]{2,}/g, ' ')
       .trim();
     if (!raw) {
       return `<p class="changelog-empty">${escapeHtml(t('releases.changelog_empty', 'تحسينات عامة للأداء والاستقرار في هذا الإصدار.'))}</p>`;

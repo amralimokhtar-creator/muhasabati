@@ -247,15 +247,15 @@
                 <strong>${escapeHtml(t('admin.sender', 'المرسل: {name}', { name: item.name }))}</strong>
                 <span>• ${escapeHtml(item.category)}</span>
                 ${item.app_version ? `<span>• ${escapeHtml(t('admin.version', 'الإصدار: {ver}', { ver: item.app_version }))}</span>` : ''}
-                ${item.contact_email ? `<span dir="ltr">• ✉ ${escapeHtml(item.contact_email)}</span>` : ''}
-                ${item.contact_phone ? `<span dir="ltr">• 📱 ${escapeHtml(item.contact_phone)}</span>` : ''}
+                ${item.contact_email ? `<span dir="ltr">• ${escapeHtml(item.contact_email)}</span>` : ''}
+                ${item.contact_phone ? `<span dir="ltr">• ${escapeHtml(item.contact_phone)}</span>` : ''}
                 ${item.device_info ? `<span>• ${escapeHtml(t('admin.device', 'الجهاز: {dev}', { dev: item.device_info }))}</span>` : ''}
               </div>
 
               ${(item.contact_email || item.contact_phone) ? `
                 <div class="ticket-manage-actions">
-                  ${item.contact_email ? `<a class="btn btn-outline btn-sm" href="mailto:${encodeURIComponent(item.contact_email)}?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(item.admin_reply || '')}">${escapeHtml(t('admin.mailto_btn', '✉ إرسال الرد عبر البريد'))}</a>` : ''}
-                  ${item.contact_phone ? `<a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="https://wa.me/${encodeURIComponent(String(item.contact_phone).replace(/[^0-9]/g, ''))}?text=${encodeURIComponent(waMsg)}">${escapeHtml(t('admin.wa_btn', '📱 مراسلة عبر واتساب'))}</a>` : ''}
+                  ${item.contact_email ? `<a class="btn btn-outline btn-sm" href="mailto:${encodeURIComponent(item.contact_email)}?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(item.admin_reply || '')}">${escapeHtml(t('admin.mailto_btn', 'إرسال الرد عبر البريد'))}</a>` : ''}
+                  ${item.contact_phone ? `<a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="https://wa.me/${encodeURIComponent(String(item.contact_phone).replace(/[^0-9]/g, ''))}?text=${encodeURIComponent(waMsg)}">${escapeHtml(t('admin.wa_btn', 'مراسلة عبر واتساب'))}</a>` : ''}
                 </div>
               ` : ''}
 

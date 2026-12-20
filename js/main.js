@@ -72,7 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ── 3. تتبع القسم النشط في شريط التنقل + مؤشر انزلاق سحري ──
+  // ── 3. تتبع القسم النشط في شريط التنقل + مؤشر انزلاق ناعم ──
   const navAnchors = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
   const navTargetIds = new Set(navAnchors.map((a) => a.getAttribute('href').slice(1)));
   const sections = Array.from(document.querySelectorAll('section[id]')).filter((sec) => navTargetIds.has(sec.id));

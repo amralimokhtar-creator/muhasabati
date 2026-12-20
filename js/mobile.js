@@ -161,7 +161,7 @@
           return `<button type="button" class="m-featured-chip" data-open-pillar="${idx}">${newTag}<span>${esc(p.tabLabel)}</span></button>`;
         })
         .join('');
-      strip.innerHTML = `<span class="m-featured-label">${esc(t('mobile.featured_label', '★ الأبرز:'))}</span>${chips}`;
+      strip.innerHTML = `<span class="m-featured-label">${esc(t('mobile.featured_label', 'الأبرز:'))}</span>${chips}`;
       strip.querySelectorAll('[data-open-pillar]').forEach((btn) => {
         btn.addEventListener('click', () => openPillarSheet(Number(btn.getAttribute('data-open-pillar') || 0), 'screens'));
       });

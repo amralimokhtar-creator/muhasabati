@@ -477,7 +477,7 @@
 
       <aside class="contact-side-col">
         <div class="contact-channel-card">
-          <div class="channel-icon" aria-hidden="true">💬</div>
+          <div class="channel-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div>
           <div class="channel-body">
             <h4>${escapeHtml(t('contact.side1_title', 'نظام متابعة مباشر ثنائي الاتجاه'))}</h4>
             <p>${t('contact.side1_desc', 'كل رسالة تمنحك رقم متابعة خاصاً <code>MH-XXXXXX</code>، ويصلك إشعار فوري فور ردّ المطوّر عند فتح الموقع أو داخل تطبيق الأندرويد.')}</p>
@@ -488,7 +488,7 @@
         </div>
 
         <div class="contact-channel-card">
-          <div class="channel-icon" aria-hidden="true">⚙</div>
+          <div class="channel-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
           <div class="channel-body">
             <h4>${escapeHtml(t('contact.side2_title', 'مستودع الإصدارات الرسمية'))}</h4>
             <p>${escapeHtml(t('contact.side2_desc', 'تابع جميع إصدارات التطبيق وتحديثاته وتفاصيل كل نسخة مباشرة عبر مستودع الإصدارات الرسمي.'))}</p>
