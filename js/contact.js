@@ -153,7 +153,7 @@
 
     banner.innerHTML = `
       <div class="web-reply-toast-body">
-        <strong>🔔 ${escapeHtml(countText)}</strong>
+        <strong>${escapeHtml(countText)}</strong>
         <p>${escapeHtml(String(latest.admin_reply || '').slice(0, 110))}${String(latest.admin_reply || '').length > 110 ? '...' : ''}</p>
       </div>
       <div class="web-reply-toast-actions">
@@ -380,10 +380,10 @@
       <div class="contact-form-card">
         <div class="support-tabs" role="tablist" aria-label="${escapeHtml(t('contact.tabs_aria', 'مركز التواصل والتذاكر'))}">
           <button type="button" class="support-tab-btn${isNewActive ? ' active' : ''}" role="tab" aria-selected="${isNewActive}" data-support-tab="new">
-            ${escapeHtml(t('contact.tab_new', '✉ إرسال رسالة جديدة'))}
+            ${escapeHtml(t('contact.tab_new', 'إرسال رسالة جديدة'))}
           </button>
           <button type="button" class="support-tab-btn${!isNewActive ? ' active' : ''}" role="tab" aria-selected="${!isNewActive}" data-support-tab="track">
-            ${escapeHtml(t('contact.tab_track', '💬 متابعة ردود المطوّر'))}
+            ${escapeHtml(t('contact.tab_track', 'متابعة ردود المطوّر'))}
             <span class="tab-reply-count" id="webRepliesBadge" style="display:none;">${fmtNum(0)}</span>
           </button>
         </div>
@@ -406,10 +406,10 @@
               <div class="form-field">
                 <label for="contactType">${escapeHtml(t('contact.type_label', 'نوع الرسالة *'))}</label>
                 <select id="contactType" name="category">
-                  <option value="اقتراح ميزة جديدة">${escapeHtml(t('contact.cat_feature', '✨ اقتراح ميزة جديدة'))}</option>
-                  <option value="الإبلاغ عن مشكلة تقنية">${escapeHtml(t('contact.cat_bug', '🐞 الإبلاغ عن مشكلة تقنية'))}</option>
-                  <option value="استفسار عام">${escapeHtml(t('contact.cat_general', '💬 استفسار عام'))}</option>
-                  <option value="تقييم وكلمة تشجيع">${escapeHtml(t('contact.cat_review', '🌟 تقييم وكلمة تشجيع'))}</option>
+                  <option value="اقتراح ميزة جديدة">${escapeHtml(t('contact.cat_feature', 'اقتراح ميزة جديدة'))}</option>
+                  <option value="الإبلاغ عن مشكلة تقنية">${escapeHtml(t('contact.cat_bug', 'الإبلاغ عن مشكلة تقنية'))}</option>
+                  <option value="استفسار عام">${escapeHtml(t('contact.cat_general', 'استفسار عام'))}</option>
+                  <option value="تقييم وكلمة تشجيع">${escapeHtml(t('contact.cat_review', 'تقييم وكلمة تشجيع'))}</option>
                 </select>
               </div>
             </div>
@@ -418,8 +418,8 @@
               <div class="contact-method-header">
                 <label for="contactChannelInput" id="contactChannelLabel">${escapeHtml(t('contact.channel_email_label', 'البريد الإلكتروني للرد *'))}</label>
                 <div class="contact-method-toggle" role="group" aria-label="${escapeHtml(t('contact.method_group_aria', 'اختر وسيلة التواصل للرد'))}">
-                  <button type="button" class="contact-method-btn active" data-contact-method="email">${escapeHtml(t('contact.method_email_btn', '✉ البريد الإلكتروني'))}</button>
-                  <button type="button" class="contact-method-btn" data-contact-method="phone">${escapeHtml(t('contact.method_phone_btn', '📱 رقم الهاتف'))}</button>
+                  <button type="button" class="contact-method-btn active" data-contact-method="email">${escapeHtml(t('contact.method_email_btn', 'البريد الإلكتروني'))}</button>
+                  <button type="button" class="contact-method-btn" data-contact-method="phone">${escapeHtml(t('contact.method_phone_btn', 'رقم الهاتف'))}</button>
                 </div>
               </div>
               <input type="email" id="contactChannelInput" name="contact_value" placeholder="name@example.com" dir="ltr" autocomplete="email" required>
@@ -445,7 +445,7 @@
                 </svg>
                 <span>${escapeHtml(t('contact.submit_btn', 'إرسال الرسالة الآن'))}</span>
               </button>
-              <span class="form-privacy-note">${escapeHtml(t('contact.privacy_note', '🔒 يتم الإرسال والتواصل بالكامل داخل الموقع بدون بريد خارجي.'))}</span>
+              <span class="form-privacy-note">${escapeHtml(t('contact.privacy_note', 'يتم الإرسال والتواصل بالكامل داخل الموقع بدون بريد خارجي.'))}</span>
             </div>
           </form>
         </div>
@@ -667,7 +667,7 @@
 
           const canNotifyPrompt = 'Notification' in window && Notification.permission === 'default';
           const notifyBtnHtml = canNotifyPrompt
-            ? `<div style="margin-top:10px;"><button type="button" class="btn btn-outline btn-sm" id="enableWebNotifBtn">${escapeHtml(t('contact.notif_prompt', '🔔 تفعيل إشعار المتصفح الفوري عند الرد'))}</button></div>`
+            ? `<div style="margin-top:10px;"><button type="button" class="btn btn-outline btn-sm" id="enableWebNotifBtn">${escapeHtml(t('contact.notif_prompt', 'تفعيل إشعار المتصفح الفوري عند الرد'))}</button></div>`
             : '';
 
           showStatus(

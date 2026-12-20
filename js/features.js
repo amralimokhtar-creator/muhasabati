@@ -898,13 +898,13 @@
               decoding="async"
             >
             <div class="shot-placeholder">
-              <div class="shot-placeholder-badge">${escapeHtml(t('features.placeholder_badge', '📸 لقطة شاشة ببيانات نموذجية'))}</div>
+              <div class="shot-placeholder-badge">${escapeHtml(t('features.placeholder_badge', 'لقطة شاشة ببيانات نموذجية'))}</div>
               <strong>${escapeHtml(shot.title)}</strong>
               <p>${escapeHtml(shot.caption)}</p>
               <code class="shot-file-hint">${escapeHtml(shot.code)}.webp</code>
             </div>
             <button type="button" class="shot-zoom-btn" data-open-lightbox="${flatIdx}" aria-label="${escapeHtml(t('features.zoom_aria', `تكبير لقطة ${shot.title}`, { title: shot.title }))}">
-              <span>${escapeHtml(t('features.zoom_label', '🔍 تكبير المعاينة'))}</span>
+              <span>${escapeHtml(t('features.zoom_label', 'تكبير المعاينة'))}</span>
             </button>
           </div>
         </div>
@@ -975,7 +975,7 @@
       <div class="pillar-tab-pane tab-pane-fade">
         <div class="pillar-shots-section shots-studio-stage">
           <div class="pillar-shots-head">
-            <span class="pillar-shots-title">${escapeHtml(t('features.preview_title', `📱 معاينة حقيقية من التطبيق (${shotsCountLabel})`, { label: shotsCountLabel }))}</span>
+            <span class="pillar-shots-title">${escapeHtml(t('features.preview_title', `معاينة حقيقية من التطبيق (${shotsCountLabel})`, { label: shotsCountLabel }))}</span>
             <div class="pillar-shots-meta">
               ${shotsCount > 1 ? `<span class="shots-pos-badge" id="shotsPosBadge">${fmtNum(1)} / ${fmtNum(shotsCount)}</span>` : ''}
               <span class="pillar-shots-hint">${escapeHtml(t('features.preview_hint', 'حرّك بالأسهم أو اضغط لتكبير أي شاشة'))}</span>
@@ -1048,11 +1048,11 @@
         <div class="pillar-subtabs-bar" id="pillarSubtabsBar" role="tablist" aria-label="${escapeHtml(t('features.subtabs_aria', 'عرض شاشات أو تفاصيل المحور'))}">
           <span class="subtab-sliding-pill" aria-hidden="true"></span>
           <button type="button" class="pillar-subtab-btn${isScreens ? ' active' : ''}" data-subtab="screens" role="tab" aria-selected="${isScreens}">
-            <span>${escapeHtml(t('features.tab_screens', '📱 شاشات التطبيق'))}</span>
+            <span>${escapeHtml(t('features.tab_screens', 'شاشات التطبيق'))}</span>
             <span class="subtab-count">${fmtNum(shotsCount)}</span>
           </button>
           <button type="button" class="pillar-subtab-btn${!isScreens ? ' active' : ''}" data-subtab="details" role="tab" aria-selected="${!isScreens}">
-            <span>${escapeHtml(t('features.tab_details', '✨ تفاصيل المميزات'))}</span>
+            <span>${escapeHtml(t('features.tab_details', 'تفاصيل المميزات'))}</span>
             <span class="subtab-count">${fmtNum(featuresCount)}</span>
           </button>
         </div>
@@ -1355,7 +1355,7 @@
           imgEl.style.display = 'none';
           placeholderEl.style.display = 'flex';
           placeholderEl.innerHTML = `
-            <div class="shot-placeholder-badge">${escapeHtml(t('features.lightbox_ready_badge', '📸 لقطة جاهزة للإضافة'))}</div>
+            <div class="shot-placeholder-badge">${escapeHtml(t('features.lightbox_ready_badge', 'لقطة جاهزة للإضافة'))}</div>
             <strong>${escapeHtml(item.title)}</strong>
             <p>${escapeHtml(item.caption)}</p>
             <code class="shot-file-hint">${escapeHtml(item.code)}.webp</code>
