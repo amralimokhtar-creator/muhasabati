@@ -757,9 +757,9 @@ button {
 /* بطاقة العداد + رمز QR في الهيرو (بدون التفاف على أسطر متعددة) */
 .hero-live-cards {
   display: grid;
-  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
   gap: 14px;
-  max-width: 650px;
+  max-width: 680px;
   align-items: stretch;
 }
 
@@ -889,7 +889,8 @@ button {
 .qr-text strong,
 .qr-text span {
   display: block;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .qr-text strong {
