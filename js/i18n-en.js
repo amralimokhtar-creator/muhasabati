@@ -57,7 +57,7 @@ window.MUHASABATI_EN = {
     'hero.downloads_label': 'Total Official Downloads',
     'hero.qr_aria': 'QR code to download Muhasabati',
     'hero.qr_title': 'Browsing on desktop?',
-    'hero.qr_sub': 'Scan to download on your phone',
+    'hero.qr_sub': 'Scan for direct APK download or click to enlarge',
     'hero.phone_aria': 'Real screenshot from the Muhasabati app',
     'hero.awaiting_badge': 'Real App Screenshot',
     'hero.awaiting_title': 'Muhasabati Home Screen',
