@@ -600,9 +600,9 @@ button {
 
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  grid-template-columns: minmax(0, 1.24fr) minmax(0, 0.76fr);
   align-items: center;
-  gap: 44px;
+  gap: 40px;
 }
 
 .hero-pill {
@@ -729,8 +729,14 @@ button {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 22px;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.hero-cta-row .btn-lg {
+  padding: 12px 18px;
+  font-size: 0.90rem;
+  white-space: nowrap;
 }
 
 .hero-meta-strip {
@@ -754,28 +760,42 @@ button {
   flex-shrink: 0;
 }
 
-/* بطاقة العداد + رمز QR في الهيرو (بدون التفاف على أسطر متعددة) */
+/* شريط موحّد وأنيق لعداد التحميلات + رمز QR في الهيرو */
 .hero-live-cards {
-  display: grid;
-  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
-  gap: 14px;
-  max-width: 680px;
-  align-items: stretch;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  max-width: 100%;
+  background: var(--surface-card);
+  border: 1px solid var(--primary-border);
+  border-radius: 22px;
+  padding: 10px 14px;
+  box-shadow: 0 14px 36px -14px rgba(100, 72, 16, 0.14), 0 2px 6px rgba(23, 32, 46, 0.04);
+  backdrop-filter: blur(10px);
+}
+
+.hero-live-divider {
+  width: 1px;
+  height: 58px;
+  margin-inline: 20px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, transparent 0%, var(--primary-border) 22%, var(--primary-border) 78%, transparent 100%);
 }
 
 .live-metric-card,
 .qr-mini-card {
-  background: var(--surface-card);
-  border: 1px solid var(--primary-border);
-  border-radius: 20px;
-  padding: 13px 15px;
-  box-shadow: var(--shadow-sm);
+  background: transparent;
+  border: none;
+  border-radius: 14px;
+  padding: 6px 10px;
+  box-shadow: none;
 }
 
 .live-metric-card {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
+  padding-inline: 10px 8px;
 }
 
 .metric-text-col {
@@ -783,12 +803,12 @@ button {
 }
 
 .metric-icon-box {
-  width: 44px;
-  height: 44px;
-  border-radius: 13px;
-  background: var(--primary-soft);
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.18) 0%, rgba(212, 175, 55, 0.06) 100%);
   border: 1px solid var(--primary-border);
-  color: var(--primary);
+  color: var(--primary-deep);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -796,10 +816,12 @@ button {
 }
 
 .metric-value {
-  font-size: 1.38rem;
+  font-size: 1.72rem;
   font-weight: 800;
   color: var(--text-primary);
-  line-height: 1.2;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -808,40 +830,54 @@ button {
   font-weight: 600;
   color: var(--text-secondary);
   white-space: nowrap;
+  margin-top: 3px;
 }
 
 .qr-mini-card {
   display: flex;
   align-items: center;
   gap: 14px;
+  padding-inline: 8px 10px;
   cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
 .qr-mini-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+  background: rgba(212, 175, 55, 0.06);
+  transform: translateY(-1px);
+}
+
+.qr-mini-card:hover .qr-box {
+  border-color: var(--primary);
+  box-shadow: 0 6px 18px -6px rgba(184, 144, 46, 0.38);
+}
+
+.qr-mini-card:hover .qr-zoom-hint {
+  color: var(--primary-deep);
+  background: rgba(212, 175, 55, 0.20);
 }
 
 .qr-box {
-  width: 112px;
-  height: 112px;
-  border-radius: 14px;
+  width: 84px;
+  height: 84px;
+  border-radius: 13px;
   background: #FFFFFF;
-  padding: 6px;
-  border: 1.5px solid var(--primary-border);
+  padding: 5px;
+  border: 1px solid rgba(184, 144, 46, 0.32);
+  box-shadow: 0 4px 12px -4px rgba(23, 32, 46, 0.08);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   cursor: zoom-in;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .qr-box img,
 .qr-box svg {
   width: 100%;
   height: 100%;
-  border-radius: 6px;
+  border-radius: 4px;
   display: block;
 }
 
@@ -880,23 +916,46 @@ button {
 }
 
 .qr-text {
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   color: var(--text-secondary);
-  line-height: 1.4;
+  line-height: 1.38;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
 }
 
 .qr-text strong,
 .qr-text span {
   display: block;
-  white-space: normal;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
 .qr-text strong {
   color: var(--text-primary);
-  font-size: 0.84rem;
-  margin-bottom: 2px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  margin: 0;
+}
+
+.qr-zoom-hint {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.70rem;
+  font-weight: 700;
+  color: var(--primary-deep);
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.qr-zoom-hint em {
+  font-style: normal;
 }
 
 /* ── إطار الموبايل التفاعلي في الهيرو ── */
@@ -3228,7 +3287,8 @@ button {
   color: var(--emerald);
 }
 
-[data-device="android"] .qr-mini-card {
+[data-device="android"] .qr-mini-card,
+[data-device="android"] .hero-live-divider {
   opacity: 0.82;
 }
 
@@ -4661,7 +4721,25 @@ button {
   }
 
   .hero-live-cards {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    max-width: 380px;
+    padding: 12px 14px;
+  }
+
+  .hero-live-divider {
+    width: 100%;
+    height: 1px;
+    margin-block: 10px;
+    margin-inline: 0;
+    background: linear-gradient(90deg, transparent 0%, var(--primary-border) 20%, var(--primary-border) 80%, transparent 100%);
+  }
+
+  .live-metric-card,
+  .qr-mini-card {
+    justify-content: center;
   }
 
   .stats-grid {
@@ -5016,13 +5094,15 @@ html[lang="en"] .verse-arabic-script {
   }
 
   .hero-live-cards {
-    grid-template-columns: 1fr;
-    max-width: 340px;
+    display: inline-flex;
+    flex-direction: column;
+    max-width: 320px;
     width: 100%;
     margin-inline: auto;
   }
 
-  .qr-mini-card {
+  .qr-mini-card,
+  .hero-live-divider {
     display: none;
   }
 
