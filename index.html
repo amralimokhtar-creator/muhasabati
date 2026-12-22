@@ -26,11 +26,11 @@
   <link rel="apple-touch-icon" href="assets/logo.png">
   <link rel="manifest" href="manifest.webmanifest">
   <script>(function(){try{var p=new URLSearchParams(location.search);var v=(p.get('view')||'').toLowerCase();if(v==='desktop'){localStorage.setItem('muhasabati_view_mode','desktop');return;}if(v==='mobile'){localStorage.setItem('muhasabati_view_mode','mobile');location.replace('mobile.html'+location.search+location.hash);return;}var saved=localStorage.getItem('muhasabati_view_mode');if(saved==='desktop')return;var isPhone=(window.innerWidth<=768)||/Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent||'');if(isPhone||saved==='mobile'){location.replace('mobile.html'+location.search+location.hash);}}catch(_){}})();</script>
-  <script>(function(){try{var p=new URLSearchParams(location.search).get('lang');var l=(p==='en'||p==='ar')?p:(localStorage.getItem('muhasabati_web_lang')||'ar');if(p==='en'||p==='ar')localStorage.setItem('muhasabati_web_lang',p);document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';if(l==='en'){var s=document.createElement('script');s.src='js/i18n-en.min.js?v=38';s.defer=true;s.setAttribute('data-i18n-en-loader','1');document.head.appendChild(s);}}catch(_){}})();</script>
+  <script>(function(){try{var p=new URLSearchParams(location.search).get('lang');var l=(p==='en'||p==='ar')?p:(localStorage.getItem('muhasabati_web_lang')||'ar');if(p==='en'||p==='ar')localStorage.setItem('muhasabati_web_lang',p);document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';if(l==='en'){var s=document.createElement('script');s.src='js/i18n-en.min.js?v=39';s.defer=true;s.setAttribute('data-i18n-en-loader','1');document.head.appendChild(s);}}catch(_){}})();</script>
   <style id="bootSplashCss">html,body{margin:0;padding:0;background:#F8F9FA}[data-theme="eye-comfort"],[data-theme="eye-comfort"] body{background:#F4ECD8}[data-theme="dark"],[data-theme="dark"] body{background:#0B192C}[data-theme="amoled"],[data-theme="amoled"] body{background:#000000}#bootSplash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#F8F9FA;opacity:1;transition:opacity 0.22s ease}[data-theme="eye-comfort"] #bootSplash{background:#F4ECD8}[data-theme="dark"] #bootSplash{background:#0B192C}[data-theme="amoled"] #bootSplash{background:#000000}#bootSplash.is-done{opacity:0;pointer-events:none}.boot-splash-mark{position:relative;width:82px;height:82px;border-radius:22px;display:flex;align-items:center;justify-content:center;background:#FFFFFF;border:1.5px solid rgba(212,175,55,0.45);box-shadow:0 10px 30px rgba(212,175,55,0.2)}[data-theme="eye-comfort"] .boot-splash-mark{background:#FDF1D6}[data-theme="dark"] .boot-splash-mark{background:#14243A}[data-theme="amoled"] .boot-splash-mark{background:#050B14}.boot-splash-mark::after{content:"";position:absolute;inset:-8px;border-radius:28px;border:1.5px solid rgba(212,175,55,0.55);animation:bootRing 1.3s cubic-bezier(0.22,1,0.36,1) infinite;pointer-events:none}.boot-splash-mark img{width:64px;height:64px;border-radius:16px;object-fit:contain;display:block}@keyframes bootRing{0%{transform:scale(0.94);opacity:0.75}100%{transform:scale(1.18);opacity:0}}</style>
   <noscript><style>#bootSplash{display:none!important}</style></noscript>
   <script>(function () { const STORAGE_KEY = 'muhasabati_web_theme'; const DEFAULT_THEME = 'light'; const THEME_META = { 'eye-comfort': { label: 'راحة العين', metaColor: '#F4ECD8' }, 'light': { label: 'الفاتح النهاري', metaColor: '#F8F9FA' }, 'dark': { label: 'الليلي الكحلي', metaColor: '#0B192C' }, 'amoled': { label: 'AMOLED النقي', metaColor: '#000000' } }; function applyTheme(themeKey) { const validKey = THEME_META[themeKey] ? themeKey : DEFAULT_THEME; document.documentElement.setAttribute('data-theme', validKey); try { localStorage.setItem(STORAGE_KEY, validKey); } catch (_) {} const metaTheme = document.querySelector('meta[name="theme-color"]'); if (metaTheme) { metaTheme.setAttribute('content', THEME_META[validKey].metaColor); } document.querySelectorAll('[data-set-theme]').forEach((btn) => { const isActive = btn.getAttribute('data-set-theme') === validKey; btn.classList.toggle('active', isActive); btn.setAttribute('aria-pressed', String(isActive)); }); const activeLabel = document.getElementById('activeThemeLabel'); if (activeLabel) { const i = window.MuhasabatiI18n; activeLabel.textContent = i ? i.t('theme.' + validKey, THEME_META[validKey].label) : THEME_META[validKey].label; } } let initialTheme = DEFAULT_THEME; try { const saved = localStorage.getItem(STORAGE_KEY); if (saved && THEME_META[saved]) { initialTheme = saved; } } catch (_) {} document.documentElement.setAttribute('data-theme', initialTheme); const pathName = (location && location.pathname) || ''; const isHomePage = !/\/(?:admin|privacy)\.html$/i.test(pathName); if (isHomePage && document.head && initialTheme !== 'light') { const preloadHero = document.createElement('link'); preloadHero.rel = 'preload'; preloadHero.as = 'image'; preloadHero.href = `assets/screenshots/thumbs/01-dashboard-top-${initialTheme}.webp`; preloadHero.fetchPriority = 'high'; document.head.appendChild(preloadHero); } document.addEventListener('DOMContentLoaded', () => { applyTheme(initialTheme); document.querySelectorAll('[data-set-theme]').forEach((btn) => { btn.addEventListener('click', () => { applyTheme(btn.getAttribute('data-set-theme')); }); }); }); window.addEventListener('muhasabati:langchange', () => { applyTheme(document.documentElement.getAttribute('data-theme') || initialTheme); }); window.MuhasabatiTheme = { applyTheme }; })();</script>
-  <link rel="stylesheet" href="css/styles.min.css?v=38">
+  <link rel="stylesheet" href="css/styles.min.css?v=39">
   <script defer src="js/app.min.js?v=38"></script>
 </head>
 <body>
@@ -336,6 +336,33 @@
               <div class="stat-num" data-i18n="stats.s6_num">٠</div>
               <div class="stat-label" data-i18n="stats.s6_label">إعلانات أو تتبّع للخصوصية</div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ الفيديو التعريفي الرسمي (نسخة أفقية 16:9 لسطح المكتب) ══ -->
+      <section class="section promo-video-section" id="promo-video">
+        <div class="container">
+          <div class="section-header reveal">
+            <span class="section-kicker" data-i18n="video.kicker">الفيديو التعريفي الرسمي</span>
+            <h2 class="section-title" data-i18n="video.title">شاهد جولة سريعة داخل مُحَاسَبَتِي</h2>
+            <p class="section-subtitle" data-i18n="video.subtitle">تعرّف على الشاشة الرئيسية، والمحاسبة اليومية، والمصاحف الثلاثة، وموسوعة التفاسير، والحديث والسيرة، وقضاء الفوائت، والأذكار والزكاة في دقيقتين.</p>
+          </div>
+          <div class="promo-video-card" id="desktopPromoCard">
+            <div class="promo-video-stage">
+              <video id="desktopPromoVideo" class="promo-video-el" poster="assets/video/poster-landscape.webp" preload="none" playsinline>
+                <source src="assets/video/promo-landscape.mp4" type="video/mp4">
+              </video>
+            </div>
+            <button type="button" class="promo-play-btn" id="desktopPromoPlayBtn" aria-label="تشغيل الفيديو التعريفي لتطبيق محاسبتي">
+              <span class="promo-play-dock">
+                <span class="promo-play-circle" aria-hidden="true">
+                  <span class="promo-play-ring" aria-hidden="true"></span>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                </span>
+                <span class="promo-play-label" data-i18n="video.play_cta">شاهد الفيديو التعريفي</span>
+              </span>
+            </button>
           </div>
         </div>
       </section>
@@ -717,5 +744,6 @@
     </div>
   </div>
   <script>(function(){var btn=document.getElementById('qrOpenZoomBtn'),ov=document.getElementById('qrZoomOverlay'),cl=document.getElementById('qrCloseZoomBtn');if(!btn||!ov)return;function o(){ov.classList.add('open');}function c(){ov.classList.remove('open');}btn.addEventListener('click',o);btn.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();o();}});if(cl)cl.addEventListener('click',c);ov.addEventListener('click',function(e){if(e.target===ov)c();});document.addEventListener('keydown',function(e){if(e.key==='Escape')c();});})();</script>
+  <script>(function(){var c=document.getElementById('desktopPromoCard'),v=document.getElementById('desktopPromoVideo'),b=document.getElementById('desktopPromoPlayBtn');if(!c||!v||!b)return;function start(){if(c.classList.contains('is-playing'))return;v.setAttribute('controls','controls');c.classList.add('is-playing');var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}b.addEventListener('click',start);v.addEventListener('click',start);v.addEventListener('ended',function(){c.classList.remove('is-playing');v.removeAttribute('controls');v.load();});})();</script>
 </body>
 </html>

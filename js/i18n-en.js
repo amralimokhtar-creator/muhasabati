@@ -101,6 +101,13 @@ window.MUHASABATI_EN = {
     'stats.s6_num': '0',
     'stats.s6_label': 'Ads or privacy trackers',
 
+    // ── Promo Video Showcase ──
+    'video.kicker': 'Official Promo Video',
+    'video.title': 'Watch a quick tour inside Muhasabati',
+    'video.title_short': 'Watch Muhasabati in action',
+    'video.subtitle': 'Explore the home dashboard, daily accountability, three Mushafs, tafsir library, Hadith & Seerah, missed prayers (Qadaa), Adhkar, and Zakat in two calm minutes.',
+    'video.play_cta': 'Play promo video',
+
     // ── Highlights / Pillars ──
     'highlights.kicker': 'Why Muhasabati?',
     'highlights.title': 'One serene faith space replacing dozens of apps',

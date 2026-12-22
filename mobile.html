@@ -15,11 +15,11 @@
   <link rel="apple-touch-icon" href="assets/logo.png">
   <link rel="manifest" href="manifest.webmanifest">
 
-  <script>(function(){try{var p=new URLSearchParams(location.search);var v=(p.get('view')||'').toLowerCase();if(v==='desktop'){localStorage.setItem('muhasabati_view_mode','desktop');location.replace('index.html'+location.search+location.hash);return;}if(v==='mobile'){localStorage.setItem('muhasabati_view_mode','mobile');}var l=(p.get('lang')||'').toLowerCase();if(l==='en'||l==='ar')localStorage.setItem('muhasabati_web_lang',l);else l=localStorage.getItem('muhasabati_web_lang')||'ar';document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';if(l==='en'){var s=document.createElement('script');s.src='js/i18n-en.min.js?v=37';s.defer=true;s.setAttribute('data-i18n-en-loader','1');document.head.appendChild(s);}}catch(_){}})();</script>
+  <script>(function(){try{var p=new URLSearchParams(location.search);var v=(p.get('view')||'').toLowerCase();if(v==='desktop'){localStorage.setItem('muhasabati_view_mode','desktop');location.replace('index.html'+location.search+location.hash);return;}if(v==='mobile'){localStorage.setItem('muhasabati_view_mode','mobile');}var l=(p.get('lang')||'').toLowerCase();if(l==='en'||l==='ar')localStorage.setItem('muhasabati_web_lang',l);else l=localStorage.getItem('muhasabati_web_lang')||'ar';document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';if(l==='en'){var s=document.createElement('script');s.src='js/i18n-en.min.js?v=39';s.defer=true;s.setAttribute('data-i18n-en-loader','1');document.head.appendChild(s);}}catch(_){}})();</script>
   <style id="bootSplashCss">html,body{margin:0;padding:0;background:#F8F9FA}@font-face{font-family:'Alexandria';src:url('assets/fonts/alexandria.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:block}@font-face{font-family:'JameelNoori';src:url('assets/fonts/jameel_noori_kasheeda.woff2') format('woff2');font-weight:400 700;font-style:normal;font-display:block}@font-face{font-family:'UthmaniQuran';src:url('assets/fonts/uthmani_quran.woff2') format('woff2');font-weight:400;font-style:normal;font-display:block}[data-theme="eye-comfort"],[data-theme="eye-comfort"] body{background:#F4ECD8}[data-theme="dark"],[data-theme="dark"] body{background:#0B192C}[data-theme="amoled"],[data-theme="amoled"] body{background:#000000}#bootSplash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#F8F9FA;opacity:1;transition:opacity 0.2s ease}[data-theme="eye-comfort"] #bootSplash{background:#F4ECD8}[data-theme="dark"] #bootSplash{background:#0B192C}[data-theme="amoled"] #bootSplash{background:#000000}#bootSplash.is-done{opacity:0;pointer-events:none}.boot-splash-mark{position:relative;width:76px;height:76px;border-radius:20px;display:flex;align-items:center;justify-content:center;background:#FFFFFF;border:1.5px solid rgba(212,175,55,0.45);box-shadow:0 10px 28px rgba(212,175,55,0.2)}[data-theme="eye-comfort"] .boot-splash-mark{background:#FDF1D6}[data-theme="dark"] .boot-splash-mark{background:#14243A}[data-theme="amoled"] .boot-splash-mark{background:#050B14}.boot-splash-mark img{width:60px;height:60px;border-radius:14px;object-fit:contain;display:block}</style>
   <script>(function(){var K='muhasabati_web_theme',D='light',M={'eye-comfort':{label:'راحة العين',metaColor:'#F4ECD8'},'light':{label:'الفاتح النهاري',metaColor:'#F8F9FA'},'dark':{label:'الليلي الكحلي',metaColor:'#0B192C'},'amoled':{label:'AMOLED النقي',metaColor:'#000000'}};function A(k){var v=M[k]?k:D;document.documentElement.setAttribute('data-theme',v);try{localStorage.setItem(K,v);}catch(_){}var mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute('content',M[v].metaColor);document.querySelectorAll('[data-set-theme]').forEach(function(b){var on=b.getAttribute('data-set-theme')===v;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});}var init=D;try{var s=localStorage.getItem(K);if(s&&M[s])init=s;}catch(_){}document.documentElement.setAttribute('data-theme',init);if(init!=='light'&&document.head){var lp=document.createElement('link');lp.rel='preload';lp.as='image';lp.href='assets/screenshots/thumbs/01-dashboard-top-'+init+'.webp';lp.fetchPriority='high';document.head.appendChild(lp);}document.addEventListener('DOMContentLoaded',function(){A(init);document.querySelectorAll('[data-set-theme]').forEach(function(b){b.addEventListener('click',function(){A(b.getAttribute('data-set-theme'));});});});window.MuhasabatiTheme={applyTheme:A};})();</script>
-  <link rel="stylesheet" href="css/styles.min.css?v=37">
-  <link rel="stylesheet" href="css/mobile.min.css?v=37">
+  <link rel="stylesheet" href="css/styles.min.css?v=39">
+  <link rel="stylesheet" href="css/mobile.min.css?v=39">
   <script defer src="js/mobile-app.min.js?v=37"></script>
 </head>
 <body class="mobile-shell-body">
@@ -157,6 +157,30 @@
             <div class="m-stat-box"><strong data-count-to="21">٢١</strong><span data-i18n="stats.s3_label">نوع صلاة</span></div>
             <div class="m-stat-box"><strong data-count-to="10">١٠</strong><span data-i18n="stats.s4_label">مقامات إيمانية</span></div>
             <div class="m-stat-box"><strong data-count-to="0">٠</strong><span data-i18n="stats.s6_label">إعلانات أو تتبّع</span></div>
+          </div>
+        </div>
+
+        <!-- الفيديو التعريفي الرسمي (نسخة عمودية 9:16 للهاتف) -->
+        <div class="m-section-block m-video-block">
+          <div class="m-video-head">
+            <span class="m-video-kicker" data-i18n="video.kicker">الفيديو التعريفي الرسمي</span>
+            <h3 data-i18n="video.title_short">شاهد مُحَاسَبَتِي في جولة سريعة</h3>
+          </div>
+          <div class="m-promo-video-card" id="mobilePromoCard">
+            <div class="promo-video-stage">
+              <video id="mobilePromoVideo" class="m-promo-video-el" poster="assets/video/poster-portrait.webp" preload="none" playsinline>
+                <source src="assets/video/promo-portrait.mp4" type="video/mp4">
+              </video>
+            </div>
+            <button type="button" class="promo-play-btn m-play-btn" id="mobilePromoPlayBtn" aria-label="تشغيل الفيديو التعريفي لتطبيق محاسبتي">
+              <span class="promo-play-dock">
+                <span class="promo-play-circle" aria-hidden="true">
+                  <span class="promo-play-ring" aria-hidden="true"></span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                </span>
+                <span class="promo-play-label" data-i18n="video.play_cta">شاهد الفيديو التعريفي</span>
+              </span>
+            </button>
           </div>
         </div>
 
@@ -324,5 +348,6 @@
       <div class="m-search-results" id="mSearchResults"></div>
     </div>
   </div>
+  <script>(function(){var c=document.getElementById('mobilePromoCard'),v=document.getElementById('mobilePromoVideo'),b=document.getElementById('mobilePromoPlayBtn');if(!c||!v||!b)return;function start(){if(c.classList.contains('is-playing'))return;v.setAttribute('controls','controls');c.classList.add('is-playing');var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}b.addEventListener('click',start);v.addEventListener('click',start);v.addEventListener('ended',function(){c.classList.remove('is-playing');v.removeAttribute('controls');v.load();});})();</script>
 </body>
 </html>

@@ -1757,3 +1757,73 @@ body.m-kb-open .m-bottom-nav {
   .m-hero-cta-pair .btn-outline { font-size: 0.74rem; padding: 10px 8px; }
   .m-device-mockup { height: min(46dvh, 360px); }
 }
+
+/* ── قسم الفيديو التعريفي العمودي (Portrait 9:16 للهاتف) ── */
+.m-video-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.m-video-head {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.m-video-kicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--primary-deep);
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+
+.m-video-head h3 {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.m-promo-video-card {
+  position: relative;
+  width: min(300px, 80vw);
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--surface, #FAF5E7);
+  border: 1.5px solid var(--primary-border);
+  box-shadow: 0 18px 42px -14px rgba(96, 70, 14, 0.24);
+}
+
+.m-promo-video-card .promo-video-stage {
+  aspect-ratio: 9 / 16;
+  background: #FAF5E7;
+}
+
+.m-promo-video-el {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  background: #0B192C;
+  cursor: pointer;
+}
+
+.m-play-btn {
+  padding: 11px 16px;
+}
+
+.m-play-btn .promo-play-circle {
+  width: 38px;
+  height: 38px;
+}
+
+.m-play-btn .promo-play-label {
+  font-size: 0.88rem;
+}
